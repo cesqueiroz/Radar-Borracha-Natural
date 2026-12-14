@@ -650,7 +650,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const getDb=async()=>{if(dbc)return dbc;for(let i=0;i<40&&!(window.claude&&window.claude.use);i++)await wait(250);if(!(window.claude&&window.claude.use))return null;
  try{const db=await Promise.race([window.claude.use('db'),wait(20000).then(()=>null)]);if(db)dbc=db;return db}catch(e){return null}};
 const applyComex=d=>{if(d&&d.bn_exp&&d.bn_imp&&d.pn_pas&&d.pn_car){COMEX=d;renderPn();renderComex();renderPan()}};
-const LOCAL=location.protocol==='file:';
+const LOCAL=location.protocol==='file:'||/\.github\.io$|\.pages\.dev$/.test(location.hostname);
 const loadLocal=()=>new Promise(res=>{const old=document.getElementById('radarDados');if(old)old.remove();delete window.RADAR_DADOS;
  const sc=document.createElement('script');sc.id='radarDados';sc.src='radar_dados.js?t='+Date.now();
  sc.onload=()=>res(window.RADAR_DADOS||null);sc.onerror=()=>res(null);document.head.appendChild(sc);setTimeout(()=>res(window.RADAR_DADOS||null),8000)});
@@ -659,8 +659,8 @@ const liveFx=async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(
  if(q&&isFinite(+q.bid)){const d=new Date(+q.timestamp*1000);return{v:+(+q.bid).toFixed(2),data:d.toLocaleDateString('pt-BR'),fonte:'Dólar comercial, AwesomeAPI (ao vivo)'}}}catch(e){}return null};
 const refreshLocal=async manual=>{const before=DATA.atualizado_em;const d=await loadLocal();let txt='';
  if(d&&ok(d.atual)){apply(d.atual);if(ok(d.comex))applyComex(d.comex);
-  txt=DATA.atualizado_em===before&&manual?`Arquivo de dados da pasta já carregado (base de ${stamp()}).`:`Dados carregados do arquivo radar_dados.js da pasta (base de ${stamp()}).`}
- else txt=`Arquivo radar_dados.js não encontrado ao lado deste HTML. Exibindo dados de ${stamp()}.`;
+  txt=DATA.atualizado_em===before&&manual?`Você já está com os dados mais recentes (base de ${stamp()}).`:`Dados atualizados (base de ${stamp()}).`}
+ else txt=`Arquivo de dados radar_dados.js não encontrado. Exibindo dados de ${stamp()}.`;
  const fx=await liveFx();if(fx){const k=Object.assign({},DATA.usdbrl,fx);DATA=Object.assign({},DATA,{usdbrl:k});Object.assign(P,dayVals());syncInputs();renderPar();txt+=` Dólar ao vivo: R$ ${fmt(fx.v)}.`}
  msg.textContent=txt};
 const refresh=async manual=>{btn.disabled=true;msg.textContent='Buscando a base de cotações…';
