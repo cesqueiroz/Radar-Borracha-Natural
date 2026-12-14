@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar da Borracha</title>
+<meta name="claude:search" content="Painel de inteligência de mercado da borracha natural (GEB-10) para indústrias e cooperativas brasileiras. Mostra cotações de Singapura, câmbio, índice CNA/IEA, referência GEB-10, indicadores e notícias com botão de atualização, calcula a prévia diária da paridade do GEB-10, mede o impacto dos pneus importados, estima o consumo de cada fabricante de pneus no Brasil e incorpora importação e exportação de borracha e importação de pneus do Comex Stat, calcula o preço exportável por destino, ranqueia países importadores por volume em toneladas e lista oportunidades com próximas ações. Visual de boletim financeiro com abas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: boletim de mesa de commodities, denso e sóbrio
+   IDEA a ficha de cotação que a usina, a cooperativa e o comprador da fábrica de pneus abrem toda manhã
+   PICTURE a faixa de cotações do dia + a calculadora de paridade com a prévia grande
+   COLOUR branco, tinta de pneu, verde-seringal dominante, laranja de alerta
+   TYPE Archivo 800 títulos + Inter texto
+   LAYOUT barra verde com botão de atualização; abas; achado em título, figura grande, controles ao lado; empilha no celular */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#15181a,#e8ece9);--mut:light-dark(#57615c,#9aa6a0);--line:light-dark(#dde3df,#2a332e);--pan:light-dark(#f2f6f3,#17201b);--g:light-dark(#1d5c3f,#5fbf8a);--g2:light-dark(#cfe5d8,#1f3a2b);--acc:light-dark(#c2410c,#ff7a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.3vw,38px);font-weight:800}h3{font-size:19px;font-weight:600}
+p{margin:.5em 0;max-width:72ch}a{color:var(--g)}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}.sm{font-size:13.5px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}input,select,button{font:inherit;font-size:16px;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0!important;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}}
+</style>
+
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff;padding:16px max(5vw,16px) 0}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.brand h1{font-size:clamp(28px,3.4vw,42px);color:#fff}.brand p{margin:2px 0 0;color:#d7ebe0;font-size:15px}
+.upd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.upd button{min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:#fff;color:#123b28;font-weight:600;cursor:pointer}
+.upd button:hover{background:#e6f3ec}
+.upd .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);min-height:44px;padding:8px 14px;border-radius:8px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center}
+.upd .ghost:hover{background:rgba(255,255,255,.12)}.upd label.ghost:focus-within{outline:3px solid var(--acc)}
+.upd button:disabled{opacity:.6;cursor:wait}
+.upd span{font-size:13.5px;color:#d7ebe0;max-width:30em}
+.tick{display:flex;gap:0;overflow-x:auto;max-width:1240px;margin:14px auto 0;border-top:1px solid rgba(255,255,255,.2)}
+.tick div{flex:1 0 auto;padding:10px 18px 10px 0;margin-right:18px;border-right:1px solid rgba(255,255,255,.18)}
+.tick div:last-child{border-right:0}
+.tick b{display:block;font:800 20px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tick small{color:#cfe6d9;font-size:12.5px;white-space:nowrap}
+nav{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:4px auto 0}
+nav a{flex:none;color:#e3f1e9;text-decoration:none;padding:12px 15px;border-radius:8px 8px 0 0;font-weight:500;font-size:15px}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}nav a:hover:not([aria-current]){background:rgba(255,255,255,.12)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+</style>
+<div class="app">
+<aside class="side" aria-label="Navegação do Radar">
+  <div class="logo">
+    <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#e9f3ed"/><path d="M20 7c5 7 9 12 9 17a9 9 0 0 1-18 0c0-5 4-10 9-17z" fill="#1d5c3f"/><path d="M16.5 25.5a4 4 0 0 0 4 4" stroke="#e9f3ed" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+    <div><h1>Radar da Borracha</h1><p>Inteligência de mercado GEB-10</p></div>
+  </div>
+  <div class="cli"><span>Assinante</span><b id="cliLine">Edição demonstração</b></div>
+  <nav id="nav" aria-label="Módulos">
+    <a href="#panorama"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9m5 7V4m5 12v-5m4 5V7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Panorama</a>
+    <a href="#paridade"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M6.5 6.5h5a2.5 2.5 0 0 1 0 5h-3a2.5 2.5 0 0 0 0 5h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>Preço GEB-10</a>
+    <a href="#pneus"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="10" cy="10" r="2.5" fill="currentColor"/></svg>Pneus importados</a>
+    <a href="#interno"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V8l4 3V8l4 3V8l6 4v5z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>Mercado interno</a>
+    <a href="#exportacao"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13h12l-3-3m3 3-3 3M5 7h12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Exportação</a>
+    <a href="#cenarios"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15l4-5 3 3 6-8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Cenários</a>
+    <a href="#metodo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z M8 9h5M8 12h5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></svg>Método e fontes</a>
+  </nav>
+  <div class="upd">
+    <button id="btnUpd" type="button">Atualizar cotações e dados</button>
+    <span id="updMsg">Dados embarcados de 10/12/2026.</span>
+  </div>
+  <div class="by">CQ Consulting Ltda.<br>São Paulo - Brasil</div>
+</aside>
+<div class="content">
+<div class="topbar">
+  <div class="tb"><div><span class="crumb">Radar da Borracha</span><b id="vt">Panorama</b></div><span class="conf">Uso exclusivo do assinante</span></div>
+  <div class="tick" id="tick"></div>
+</div>
+
+<style>
+.view{display:none}.view.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));border-top:2px solid var(--ink);margin-top:20px}
+.kpi{padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+.kpi b{display:block;font:800 clamp(24px,2.6vw,32px)/1.1 Archivo,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--mut);display:block;margin-top:4px}.kpi i{font-style:normal;font-size:13px;color:var(--mut)}
+.kpi.hl b{color:var(--g)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.news{list-style:none;padding:0;margin:8px 0 0}
+.news li{padding:11px 0;border-bottom:1px solid var(--line)}
+.news time{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.news b{display:block;font-weight:600;margin:2px 0}.news p{margin:2px 0;font-size:15px}
+.news a{font-size:13px}
+.note{font-size:13.5px;color:var(--mut);border-left:2px solid var(--line);padding-left:10px;margin-top:10px}
+</style>
+<main>
+<section class="view band" id="v-panorama"><div class="wrap">
+  <h2 id="panTitle">Bolsa firme e real fraco elevam a paridade; o GEB-10 nacional segue cerca de 25% abaixo dela e o pneu importado tira volume da indústria</h2>
+  <p class="mut">Duas forças puxam em direções opostas. A paridade de importação, teto para o preço do GEB-10 nacional, está no maior nível da série. Já as fábricas de pneus instaladas no Brasil, destino de cerca de 80% da borracha natural produzida aqui (ANIP), perdem a reposição para o pneu importado e compram menos.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div>
+      <h3>Paridade de importação e preço do GEB-10 nacional (R$/kg)</h3>
+      <p class="sm mut" style="margin:2px 0 0">Verde: paridade de importação CNA/IEA, mensal (teto). Preto: referência GEB-10 SP, bimestral. Pontos laranja: estimativas do Radar para dez/2026 com as cotações de hoje; os índices de nov e dez ainda não saíram. Tracejado: meses sem dado publicado.</p>
+      <div class="fig" id="figCna"></div>
+    </div>
+    <div>
+      <h3>Notícias do mercado</h3>
+      <ul class="news" id="news"></ul>
+    </div>
+  </div>
+  <h3 style="margin-top:30px">Indicadores monitorados</h3>
+  <div class="scroll"><table class="t stack" id="ind"><thead><tr><th>Indicador</th><th class="n">Último valor</th><th>Por que importa</th><th>Frequência</th><th>Fonte</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,44px);margin-top:22px;align-items:start}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:18px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.fld:last-child{border-bottom:0}.fld label{font-size:15px}.fld small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.fld input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;font-variant-numeric:tabular-nums;min-height:44px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}.btn:hover{border-color:var(--g)}
+.big{font:800 clamp(48px,7vw,80px)/1 Archivo,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--g)}
+.big small{font-size:.3em;color:var(--mut);font-weight:600;letter-spacing:0}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:14px;margin:18px 0}
+.trio div{border-top:2px solid var(--ink);padding-top:8px}
+.trio b{display:block;font:800 26px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.trio span{font-size:13.5px;color:var(--mut);display:block}.trio em{font-style:normal;font-size:12.5px;color:var(--mut)}
+.wr{display:grid;grid-template-columns:11.5em minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}
+.wr .bar{height:18px;position:relative}.wr .bar i{position:absolute;top:0;bottom:0;background:var(--g);border-radius:3px}
+.wr.tax .bar i{background:var(--acc)}.wr.tot .bar i{background:var(--ink)}.wr .v{text-align:right;font-variant-numeric:tabular-nums}
+.wr.tot{border-top:1px solid var(--ink);font-weight:600;margin-top:4px;padding-top:8px}
+@media(max-width:520px){.wr{grid-template-columns:8.5em minmax(0,1fr) 4.6em;font-size:13.5px}}
+</style>
+<section class="view band" id="v-paridade"><div class="wrap">
+  <h2 id="parTitle">Preço do GEB-10: o mercado interno negocia abaixo da paridade de importação</h2>
+  <p class="mut">Há dois preços diferentes e o Radar mostra os dois. A paridade de importação (índice CNA/IEA) é o custo de trazer TSR20 da Ásia até a fábrica: funciona como teto. A referência GEB-10 SP é o preço do granulado nacional, divulgada por bimestre, e fica abaixo da paridade por qualidade, prazo e poder de compra da indústria: em 2026 ficou entre 73% e 78% da paridade.</p>
+  <div class="calc">
+    <div class="panel">
+      <h3>Premissas</h3>
+      <div class="btns"><button class="btn" id="useDay" type="button">Usar cotações do dia</button><button class="btn" data-pre="cambio" type="button">Real a 6,00</button><button class="btn" data-pre="queda" type="button">Bolsa −10%</button><button class="btn" data-pre="alta" type="button">Bolsa +10%</button></div>
+      <div id="flds"></div>
+    </div>
+    <div>
+      <div class="sm mut">GEB-10 nacional estimado para dez/2026</div>
+      <div class="big num" id="pBig">–</div>
+      <p class="sm" style="margin-top:6px" id="pHow"></p>
+      <div class="trio">
+        <div><b class="num" id="pGeb">–</b><span>Referência GEB-10 SP, último bimestre publicado</span><em id="pGebM"></em></div>
+        <div><b class="num" id="pPrev">–</b><span>Paridade de importação, prévia de dez/26</span><em id="pPrevM"></em></div>
+        <div><b class="num" id="pCna">–</b><span>Paridade oficial CNA/IEA</span><em id="pCnaM"></em></div>
+        <div><b class="num" id="pCoag">–</b><span>Coágulo DRC 53% ao produtor</span><em id="pCoagM"></em></div>
+      </div>
+      <h3 style="font-size:16px">Referência GEB-10 SP x paridade de importação</h3>
+      <div class="scroll"><table class="t" id="gebTbl"><thead><tr><th>Bimestre</th><th class="n">GEB-10 SP</th><th class="n">Paridade CNA/IEA</th><th class="n">GEB-10 em % da paridade</th></tr></thead><tbody></tbody></table></div>
+      <h3 style="font-size:16px;margin-top:18px">Custo de importação calculado hoje (R$/kg)</h3>
+      <div id="wf" style="margin-top:6px"></div>
+      <p class="note">Como sai a prévia de dez/26: o último índice oficial (out/26, R$ 18,29) é corrigido pela variação do custo de importação entre a média de outubro (TSR20 cerca de 257 centavos, dólar cerca de R$ 5,10, médias aproximadas) e as cotações de hoje. Os índices de novembro e dezembro ainda não foram publicados pela CNA. O GEB-10 estimado aplica a essa prévia a relação média entre GEB-10 e paridade observada em 2026. Fontes: paridade, CNA e IEA-SP (mensal); referência GEB-10 SP, bimestral, calculada pela metodologia da APABOR e divulgada por CNA/IEA e usinas (fev/mar, abr/mai e jun/jul 2026 publicados em ac24agro, jul/2026; fev/mar 2025, Grupo Hevea-Bor); a DATAGRO publica um indicador diário pago de GEB-10. Coágulo: IEA-SP, mostrado só como referência. Bolsa: SGX-SICOM via RTAS. Câmbio: fechamento do dólar comercial.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.gauge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:22px;align-items:start}
+@media(max-width:860px){.gauge{grid-template-columns:minmax(0,1fr)}}
+.meter{height:26px;border-radius:13px;background:linear-gradient(90deg,var(--g2),color-mix(in srgb,var(--acc) 55%,var(--g2)),var(--acc));position:relative;margin:14px 0 6px}
+.meter i{position:absolute;top:-7px;width:4px;height:40px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .4s}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.share{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:14.5px}
+.share .bar{display:flex;height:24px;border-radius:4px;overflow:hidden}
+.share .bar b{background:var(--g);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;padding-left:6px;white-space:nowrap}
+.share .bar s{text-decoration:none;background:var(--acc);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;flex:1;white-space:nowrap}
+.tar{width:100%;border-collapse:collapse;margin-top:10px}
+.tar td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}.tar td.n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<section class="view band" id="v-pneus"><div class="wrap">
+  <h2 id="pnTitle">Pneus importados</h2>
+  <p class="mut">Borracha deslocada é a borracha natural que entra no Brasil já dentro do pneu importado. Cada pneu que vem de fora deixa de ser fabricado aqui, e a borracha dele deixa de ser comprada das usinas e importadores brasileiros. O Radar calcula esse volume com o peso dos pneus importados, registrado mês a mês no Comex Stat, multiplicado pelo teor típico de borracha natural de cada tipo de pneu.</p>
+  <div class="gauge">
+    <div>
+      <div class="trio" style="margin-top:0">
+        <div><b class="num" id="tDesl">–</b><span>Borracha natural embutida nos pneus importados, por ano (t)</span><em id="tDeslM"></em></div>
+        <div><b class="num" id="tPnT">–</b><span>Pneus importados, peso em toneladas</span><em id="tPnTM"></em></div>
+        <div><b class="num" id="tBnI">–</b><span>Borracha natural importada diretamente (NCM 4001.22)</span><em id="tBnIM"></em></div>
+      </div>
+      <div class="sm mut">Índice de pressão do pneu importado (0 a 100)</div>
+      <div style="display:flex;align-items:baseline;gap:12px"><div class="big num" id="ipi" style="color:var(--acc);font-size:clamp(44px,6vw,64px)">–</div></div>
+      <div class="meter"><i id="ipiM" style="left:0"></i></div>
+      <div class="scale"><span>Equilibrado</span><span>Pressão extrema</span></div>
+      <h3 style="font-size:16px;margin-top:20px">Importação de pneus por ano (mil t)</h3>
+      <div id="pnYears"></div>
+      <p class="sm mut" style="margin:4px 0 0"><i style="display:inline-block;width:12px;height:10px;background:var(--acc);margin-right:5px"></i>passeio (NCM 4011.10.00) <i style="display:inline-block;width:12px;height:10px;background:var(--ink);margin:0 5px 0 12px"></i>ônibus e caminhão (NCM 4011.20.90) · 2026 até o último mês disponível</p>
+      <h3 style="font-size:16px;margin-top:20px">Origens em 2026</h3>
+      <div class="scroll"><table class="t stack" id="pnOrig"><thead><tr><th>País</th><th class="n">Passeio (t)</th><th class="n">Carga (t)</th><th class="n">CIF médio US$/kg</th><th class="n">Participação</th></tr></thead><tbody></tbody></table></div>
+      <h3 style="font-size:16px;margin-top:20px">Reposição em unidades, jan–ago 2026: nacional x importado (ANIP)</h3>
+      <div id="shares"></div>
+      <h3 style="font-size:16px;margin-top:20px">Proteção tarifária em vigor</h3>
+      <table class="tar"><tbody>
+        <tr><td>Pneus de passeio (NCM 4011.10.00): imposto de importação elevado pela Resolução Gecex 978/2026, de 10/11/2026 a 09/11/2027</td><td class="n">30%</td></tr>
+        <tr><td>Pneus de passeio da China: direito antidumping em US$ por kg, por exportador, só para radiais das séries 65 e 70, aros 13" e 14", larguras 165, 175 e 185. Prorrogado por até 5 anos pela Resolução Gecex 744/2025, mantida após reconsideração pela Resolução Gecex 834/2025</td><td class="n">até 2030</td></tr>
+        <tr><td>Pneus de carga, caminhão e ônibus: alíquota ordinária, fora da elevação de novembro</td><td class="n">16%</td></tr>
+        <tr><td>Pneus de carga radiais aros 20", 22" e 22,5" da China, Coreia do Sul, Japão, Rússia e Tailândia: direito antidumping (Resoluções Gecex 176/2021 e 198/2021)</td><td class="n">em vigor</td></tr>
+        <tr><td>Pneus agrícolas da China: direito antidumping prorrogado pela Resolução Gecex 452/2023</td><td class="n">em vigor</td></tr>
+        <tr><td>Borracha natural importada (NCM 4001), na Letec até ago/2027</td><td class="n">10,8%</td></tr>
+      </tbody></table>
+      <p class="note">Por que o pneu chinês entra mesmo com antidumping: no passeio, a medida cobre só aros 13" e 14" em três larguras. Aros 15" ou maiores, SUVs e caminhonetes ficam fora dela e pagam só o imposto de importação, que passou a 30%.</p>
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:6px">Dados de entrada</h3>
+      <div id="flds2"></div>
+      <p class="note">Fontes: peso e valor dos pneus importados, Comex Stat (MDIC/SECEX), NCM 4011.10.00 e 4011.20.90, atualizados todo mês. Vendas em unidades e participação na reposição: ANIP, divulgadas por Autodata (28/09/2026). Teor de borracha natural: estimativa técnica da composição típica, cerca de 15% do peso de um pneu de passeio (1,3 kg em 8,5 kg) e 25% de um pneu de carga radial (14 kg em 55 kg); ajuste se tiver dado do fabricante. A participação de cerca de 80% da borracha natural nacional destinada a pneus é da ANIP (Brazil Automotive Guide, jan/2026).</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+table.t{border-collapse:collapse;width:100%}
+.t th{font-size:13px;color:var(--mut);font-weight:500;text-align:left;border-bottom:2px solid var(--ink);padding:8px;white-space:nowrap}
+.t td{padding:8px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t input,.t select{padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:15px;min-height:40px}
+.t input{width:5.6em;text-align:right}
+.t small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.t tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.glob{display:flex;flex-wrap:wrap;gap:10px 22px;margin:16px 0}
+.glob label{display:flex;align-items:center;gap:8px;font-size:15px}
+.glob input{width:5.5em;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;min-height:44px}
+.bar2{display:flex;align-items:center;gap:8px}.bar2 i{display:block;height:10px;border-radius:5px;background:var(--g)}
+</style>
+<section class="view band" id="v-interno"><div class="wrap">
+  <h2 id="biTitle">Mercado interno: a borracha importada que concorre com o GEB-10</h2>
+  <p class="mut">Toda borracha natural técnica (NCM 4001.22.00, a mesma posição do GEB-10) que a indústria importa é volume que a usina brasileira deixa de vender. O preço CIF médio de cada origem, convertido pelo câmbio de hoje com imposto e despesas até a fábrica, mostra quanto o importado custa ao comprador.</p>
+  <div class="nbwrap" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr))">
+    <div><h3 style="font-size:16px">Importação de borracha natural técnica (mil t)</h3><div id="biYears"></div></div>
+    <div><h3 style="font-size:16px" id="biOrigT">Origens</h3><div class="scroll"><table class="t stack" id="biOrig"><thead><tr><th>Origem</th><th class="n">Toneladas</th><th class="n">CIF US$/kg</th><th class="n">Posto fábrica R$/kg</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <p class="note">Fonte: Comex Stat (MDIC/SECEX), NCM 4001.22.00, peso líquido e valor CIF, atualizados todo mês. Posto fábrica = CIF × câmbio de hoje × (1 + 10,8% de imposto de importação) + porto, despacho e frete interno. O CIF médio do ano reflete as cotações de cada mês de embarque, não as de hoje.</p>
+  <h2 id="inTitle" style="margin-top:40px">
+Fabricantes de pneus: quanto de borracha natural cada um pode comprar</h2>
+  <p class="mut">Venda de GEB-10 dentro do Brasil. O potencial de cada conta é estimado pela capacidade instalada divulgada de cada fábrica, multiplicada pelo teor de borracha natural por pneu e pela utilização das linhas. Inclui borracha importada e nacional: é o tamanho da conta, não a fatia já atendida pelo GEB-10.</p>
+  <div class="glob">
+    <label for="g-ut">Utilização das fábricas (%)<input id="g-ut" type="number" step="1" value="75"></label>
+    <label for="g-kp">Borracha natural, pneu passeio (kg)<input id="g-kp" type="number" step=".1" value="1.3"></label>
+    <label for="g-kc">Borracha natural, pneu carga (kg)<input id="g-kc" type="number" step=".5" value="14"></label>
+    <label for="g-di">Dias de operação no ano<input id="g-di" type="number" step="1" value="330"></label>
+  </div>
+  <div class="scroll"><table class="t stack" id="buyers"><thead><tr><th>Empresa e fábricas</th><th class="n">Passeio/dia</th><th class="n">Carga/dia</th><th class="n">Potencial t/mês</th><th>Participação</th><th>Status</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <p class="note">Capacidades: Pirelli, Autodata (Campinas 30 mil e Feira de Santana 10 mil pneus de passeio/dia; cerca de um terço exportado). Goodyear Americana, Autodata set/2024 (produção reduzida a 21 mil passeio e 4 mil carga/dia). Sumitomo/Dunlop, Motor Show e Autodata 2024 (19 mil passeio e 1,5 mil carga/dia). Continental Camaçari, Prefeitura de Camaçari (13 mil passeio e 1 mil carga/dia, dado antigo). Bridgestone Camaçari, plano de 4,3 milhões/ano (2021). Michelin Itatiaia 5 milhões/ano de passeio e Campo Grande cerca de 1,5 milhão/ano de carga (dados de 2011 e 2012). Prometeon Gravataí, acima de 1 milhão/ano (Governo do RS, 2022). Campos marcados com traço não têm dado público: preencha após contato. Edite qualquer número; tudo fica salvo neste navegador.</p>
+</div></section>
+
+<style>
+.wts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:6px 18px;margin:16px 0}
+.wt{display:grid;grid-template-columns:minmax(0,1fr) 3em;align-items:center;gap:4px 8px;font-size:14.5px}
+.wt input{grid-column:1/-1;width:100%;accent-color:var(--g);min-height:32px}.wt output{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:14px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--pan)}
+.card h4{margin:0 0 2px;font:600 17px Archivo,sans-serif}.card .v{font-size:13px;color:var(--mut)}
+.card ul{margin:8px 0 0;padding-left:1.1em;font-size:14.5px}.card li{margin:3px 0}
+.est{font-size:12px;color:var(--acc);font-weight:600}
+.nbwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin-top:6px}
+@media(max-width:900px){.nbwrap{grid-template-columns:minmax(0,1fr)}}
+.nb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.4em;gap:10px;align-items:center;padding:6px 0;font-size:14.5px}
+.nb .tr{position:relative;height:22px;background:var(--pan);border-radius:4px}
+.nb .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--mut);border-radius:4px}
+.nb .tr i.good{background:var(--g)}
+.nb .tr b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--acc)}
+.nb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.nbleg{font-size:13px;color:var(--mut);margin-top:6px}.nbleg i{display:inline-block;width:2px;height:12px;background:var(--acc);vertical-align:middle;margin:0 6px}
+.t td input.fr{width:4.6em}
+</style>
+<section class="view band" id="v-exportacao"><div class="wrap">
+  <h2 id="beTitle">Exportação de GEB-10</h2>
+  <p class="mut">Exportações brasileiras de borracha natural tecnicamente especificada (NCM 4001.22.00, onde se classifica o GEB-10), em toneladas e preço médio FOB realizado. O valor na usina converte o FOB pelo câmbio de hoje e desconta porto, despacho e frete até Santos.</p>
+  <div class="nbwrap" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr))">
+    <div><h3 style="font-size:16px">Exportações por ano (t)</h3><div id="beYears"></div></div>
+    <div><h3 style="font-size:16px" id="beDestT">Destinos</h3><div class="scroll"><table class="t stack" id="beDest"><thead><tr><th>Destino</th><th class="n">Toneladas</th><th class="n">FOB US$/kg</th><th class="n">Na usina R$/kg</th><th class="n">x GEB-10 interno</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <p class="note">Fonte: Comex Stat (MDIC/SECEX), NCM 4001.22.00, peso líquido e valor FOB por país, atualizados todo mês. O FOB médio reflete as cotações e o câmbio de cada embarque; a conversão pelo câmbio de hoje serve para comparar com o GEB-10 estimado para dez/26.</p>
+
+  <h2 id="nbTitle" style="margin-top:40px">Simulação: quanto renderia cada destino diante da borracha asiática</h2>
+  <p class="mut">O comprador estrangeiro compara a borracha brasileira com a alternativa asiática posta no porto dele: TSR20 de Singapura mais o frete da Ásia. Desse preço o Radar desconta o diferencial de qualidade do GEB-10, o frete de Santos ao destino, o seguro e as despesas no Brasil, e chega ao valor líquido na usina. A exportação não paga imposto de importação nem PIS/Cofins; o mercado interno embute a proteção de 10,8% sobre a borracha importada.</p>
+  <div class="glob" id="nbGlob">
+    <label for="n-dq">Desconto de qualidade GEB-10 x TSR20 (%)<input id="n-dq" type="number" step=".5" value="3"></label>
+    <label for="n-eu">Prêmio de rastreabilidade na UE (%)<input id="n-eu" type="number" step=".5" value="0"></label>
+    <label for="n-dp">Porto e despacho em Santos (R$/kg)<input id="n-dp" type="number" step=".01" value="0.30"></label>
+    <label for="n-fu">Frete usina–Santos (R$/kg)<input id="n-fu" type="number" step=".01" value="0.25"></label>
+  </div>
+  <div class="nbwrap">
+    <div id="nbBars"></div>
+    <div class="scroll"><table class="t stack" id="nbTbl"><thead><tr><th>Destino</th><th class="n">Frete Ásia→destino</th><th class="n">Frete Santos→destino</th><th class="n">FOB Santos</th><th class="n">Líquido na usina</th><th class="n">x mercado interno</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <p class="note">Use a simulação para destinos sem histórico; para México, Romênia, EUA e Argentina valem os preços realizados da tabela acima. Fretes em centavos de dólar por kg são estimativas de contêiner de 20 pés com cerca de 20 t e devem ser trocados por cotação de armador ou agente de carga. Preço base: TSR20 SGX-SICOM do dia. Mercado interno = GEB-10 nacional estimado para dez/26 (linha laranja) e último GEB-10 publicado (linha preta). O cálculo não inclui prêmio comercial, prazo de pagamento nem custo de certificação.</p>
+
+  <h2 id="exTitle" style="margin-top:40px">Exportação: onde estão os maiores compradores de borracha natural</h2>
+  <p class="mut">Países importadores de borracha natural (posição SH 4001), ordenados por uma pontuação que combina volume em toneladas, crescimento, logística a partir do Brasil, valor dado à rastreabilidade (EUDR na União Europeia a partir de 30/12/2026), aderência técnica do GEB-10 e risco comercial. Volume e crescimento vêm dos dados; os demais critérios são notas do analista, editáveis.</p>
+  <div class="wts" id="wts"></div>
+  <div class="scroll"><table class="t stack" id="tbl"><thead><tr><th>País</th><th class="n">Importação (t)</th><th class="n">Var. anual</th><th class="n">Logíst.</th><th class="n">Rastr.</th><th class="n">Ader.</th><th class="n">Risco</th><th>Pontuação</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Volumes: GTAIC, importações dos últimos 12 meses disponíveis (períodos entre fev/2025 e jul/2026, com base em estatísticas nacionais e UN Comtrade). Coreia do Sul, Turquia e México não têm volume publicado na fonte: estimados pelo valor a US$ 2,10/kg (marcados como est.; México: comércio de US$ 275 milhões na posição 4001 em 2024, Secretaría de Economía). A China importou 6,49 milhões de t somando misturas e látex em 2025 (alfândega chinesa); na posição 4001 isolada, 3,11 milhões. A Índia consumiu 1,427 milhão de t e produziu 905 mil t em 2025/26 (Rubber Board): o déficit é importado.</p>
+  <h3 style="margin-top:28px">Compradores-alvo nos principais países</h3>
+  <p class="mut sm">Fabricantes que consomem borracha natural de grau técnico (TSR/SMR/SVR, equivalentes ao GEB-10). Para nomes de importadores e volumes por embarque, use bases de manifesto como Volza, Panjiva ou ImportGenius.</p>
+  <div class="cards" id="cards"></div>
+  <h3 style="margin-top:30px">Oportunidades e próximas ações</h3>
+  <p class="mut sm">Oportunidade não é pedido: cada linha indica o que precisa ser validado antes de uma oferta.</p>
+  <div class="scroll"><table class="t stack" id="opp"><thead><tr><th>Destino</th><th>Oportunidade identificada</th><th>Principal validação</th><th>Próxima ação</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.drv{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px 22px;margin:18px 0}
+.drv label{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:14.5px;gap:2px 8px}
+.drv input{grid-column:1/-1;width:100%;accent-color:var(--g);min-height:32px}.drv output{color:var(--mut);font-size:13.5px}
+.drv small{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.3}
+.warn{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:6px;padding:2px 10px;font-size:13.5px;font-weight:600}
+</style>
+<section class="view band" id="v-cenarios"><div class="wrap">
+  <h2 id="scTitle">Cenários de 3, 6 e 12 meses para o GEB-10 nacional</h2>
+  <p><span class="warn">Cenários hipotéticos, não previsões</span></p>
+  <div class="cards" style="margin-top:6px">
+    <div class="card"><h4>Otimista</h4><div class="v">alta do índice</div><ul><li>Oferta asiática restrita pelo clima e pela queda das exportações da Tailândia e da Indonésia</li><li>Real fraco mantém a paridade alta em reais</li><li>Risco: a alta não vira volume se o pneu importado seguir ganhando mercado</li></ul></div>
+    <div class="card"><h4>Base</h4><div class="v">estabilidade com viés de alta</div><ul><li>Bolsa de lado, câmbio perto do nível atual</li><li>Tarifa de 30% no pneu de passeio segura parte da reposição</li><li>Risco: exige acompanhamento semanal de bolsa e câmbio</li></ul></div>
+    <div class="card"><h4>Pessimista</h4><div class="v">queda do índice</div><ul><li>Pico de produção asiática e desaceleração da indústria chinesa</li><li>Real se valoriza com ajuste fiscal</li><li>Risco: pressão sobre margem de usinas e estoques</li></ul></div>
+  </div>
+  <p class="mut">O ponto de partida é o GEB-10 estimado para dez/26. Cada fator desloca a tendência central e a faixa de incerteza cresce com o prazo, a partir da volatilidade histórica da borracha.</p>
+  <div class="drv" id="drv"></div>
+  <div class="two" style="margin-top:6px">
+    <div class="fig" id="figFan" style="min-height:320px"></div>
+    <div>
+      <div class="scroll"><table class="t" id="sct"><thead><tr><th>Prazo</th><th class="n">Pessimista</th><th class="n">Provável</th><th class="n">Otimista</th></tr></thead><tbody></tbody></table></div>
+      <p class="sm mut">R$/kg de GEB-10 posto fábrica. Pessimista e otimista: faixa de um desvio-padrão.</p>
+      <div id="scRead" class="note" style="font-size:15px;color:var(--ink)"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:20px 36px;margin-top:20px}
+.cols ol,.cols ul{padding-left:1.2em;margin:.4em 0}.cols li{margin:.35em 0;font-size:15px}
+code{background:var(--pan);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:14px;overflow-wrap:anywhere}
+</style>
+<section class="view band" id="v-metodo"><div class="wrap">
+  <h2>Como o Radar calcula e de onde vêm os dados</h2>
+  <div class="cols">
+    <div><h3>Prévia do índice GEB-10</h3><ol>
+      <li><code>paridade dez/26 = índice CNA/IEA out/26 × custo hoje ÷ custo de out/26</code></li><li><code>GEB-10 estimado = paridade × relação média GEB-10/paridade de 2026</code></li><li><code>CIF = TSR20 + frete + seguro</code>, em US$/kg</li>
+      <li>Conversão pelo câmbio do dia</li>
+      <li>Imposto de importação de 10,8% sobre o CIF e AFRMM de 8% sobre o frete</li>
+      <li>PIS/Cofins-importação só se não for recuperável (zerado por padrão: a indústria no lucro real recupera o crédito)</li>
+      <li>Porto, despacho e frete até a fábrica</li></ol>
+      <h3 style="margin-top:14px">Atualização</h3>
+      <p class="sm">O botão "Atualizar" lê a base de cotações e notícias do Radar, que guarda o ajuste da SGX-SICOM, o câmbio, os índices CNA/IEA e GEB-10 mais recentes e as notícias do setor. A página exibe a data de cada dado; a base só muda quando é renovada.</p></div>
+    <div><h3>Pneus importados</h3><ul>
+      <li>Borracha deslocada = peso dos pneus importados (Comex Stat) × teor de borracha natural (15% passeio, 25% carga), anualizado</li>
+      <li>Índice = 55% participação importada + 25% crescimento das importações + 20% lacuna de proteção frente aos 45% da UE</li></ul>
+      <h3 style="margin-top:14px">Atualização mensal</h3><ul><li>Os dados do Comex Stat são renovados todo mês, assim que o MDIC publica o mês anterior, e chegam à página pelo botão Atualizar</li></ul><h3 style="margin-top:14px">Mercado interno</h3><ul><li>Potencial = (passeio/dia × kg + carga/dia × kg) × dias × utilização ÷ 12</li></ul>
+      <h3 style="margin-top:14px">Exportação</h3><ul><li>Volume em escala logarítmica de 0 a 10; crescimento de −40% a +40% mapeado de 0 a 10; risco invertido; média ponderada</li></ul></div>
+    <div><h3>Fontes</h3><ul class="sm">
+      <li>Bolsa: SGX-SICOM via Rubber Trade Association of Singapore (rtas.sg)</li>
+      <li>Paridade de importação: CNA e IEA-SP, mensal</li><li>Referência GEB-10 SP: metodologia APABOR, bimestral; indicador diário GEB-10 DATAGRO (pago)</li><li>Coágulo: IEA-SP</li><li>Importação e exportação de borracha (NCM 4001.22.00) e importação de pneus (NCM 4011.10.00 e 4011.20.90): Comex Stat (MDIC/SECEX), mensal, por país</li>
+      <li>Pneus em unidades: ANIP; tarifas e antidumping: Gecex/Camex</li>
+      <li>Importadores: GTAIC, UN Comtrade, Rubber Board (Índia)</li>
+      <li>Capacidades: Autodata, Motor Show, governos estaduais e municipais</li>
+      <li>EUDR: Regulamento (UE) 2025/2650</li></ul></div>
+    <div><h3>Limitações</h3><ul class="sm">
+      <li>Nem todos os países divulgam nomes de importadores</li>
+      <li>Preços efetivamente negociados entre usinas e indústrias são confidenciais; a referência GEB-10 é bimestral e sai com atraso</li>
+      <li>Dados aduaneiros chegam com atraso e podem ter diferenças de classificação</li>
+      <li>Capacidades de fábricas vêm de anúncios públicos e podem estar desatualizadas</li>
+      <li>Cenários dependem da qualidade do histórico e não garantem preço</li>
+      <li>Compradores precisam ser qualificados diretamente antes de uma oferta</li></ul></div>
+  </div>
+  <details class="panel" style="margin-top:26px">
+    <summary style="cursor:pointer;font-weight:600;min-height:32px">Personalização</summary>
+    <div class="glob"><label for="cliName">Nome do cliente (usina, cooperativa ou indústria)<input id="cliName" type="text" style="width:16em;text-align:left" placeholder="Nome da empresa"></label></div>
+    <p class="sm">O nome aparece no cabeçalho e fica salvo só neste navegador.</p>
+  </details>
+</div></section>
+</main>
+<footer class="foot">
+  <div><b>Radar da Borracha</b> · CQ Consulting Ltda. · São Paulo - Brasil</div>
+  <div>Fontes principais: Comex Stat (MDIC/SECEX), SGX-SICOM, CNA/IEA-SP, ANIP, Gecex/Camex. Cenários são hipotéticos e não constituem recomendação de compra ou venda.</div>
+</footer>
+</div>
+</div>
+
+<style>
+/* LAYOUT PRO: painel executivo B2B — barra lateral verde-seringal, área de trabalho clara com cartões, títulos serifados */
+:root{--side:#113626;--side2:#1b4d36;--card:light-dark(#ffffff,#141c18);--ground:light-dark(#f3f5f4,#0c110f);--sl:light-dark(#2e6f8e,#7fb6d1)}
+body{background:var(--ground);font-family:Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;letter-spacing:-.01em}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:700;line-height:1.15}
+h3{font-size:17px;font-weight:700}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#dce9e1;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:22px 16px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 6px}
+.logo h1{font-size:20px;color:#fff;line-height:1.1;font-weight:700}
+.logo p{margin:2px 0 0;font-size:12.5px;color:#a9c6b6}
+.cli{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px}
+.cli span{display:block;font-size:12px;color:#a9c6b6}.cli b{color:#fff;font-weight:600;font-size:14.5px}
+.side nav{display:flex;flex-direction:column;gap:2px;margin:0;max-width:none;overflow:visible}
+.side nav a{display:flex;align-items:center;gap:10px;color:#dce9e1;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500}
+.side nav a svg{width:18px;height:18px;flex:none;opacity:.85}
+.side nav a:hover:not([aria-current]){background:rgba(255,255,255,.08)}
+.side nav a[aria-current]{background:#fff;color:var(--side)}
+.side nav a:focus-visible{outline:3px solid #f0b36b;outline-offset:1px}
+.side .upd{margin-top:auto;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.side .upd button{min-height:44px;border:0;border-radius:8px;background:#fff;color:var(--side);font-weight:600;cursor:pointer;font-size:15px}
+.side .upd button:hover{background:#e3efe8}.side .upd button:disabled{opacity:.6;cursor:wait}
+.side .upd span{font-size:12.5px;color:#a9c6b6;line-height:1.4}
+.side .by{font-size:12px;color:#86a897;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.content{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 28px 0}
+.tb .crumb{font-size:12.5px;color:var(--mut);display:block}.tb b{font:700 19px "Source Serif 4",Georgia,serif}
+.conf{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.topbar .tick{margin:8px 0 0;padding:0 28px;border-top:0;max-width:none}
+.topbar .tick div{border-right:1px solid var(--line);padding:6px 18px 10px 0;margin-right:18px}
+.topbar .tick b{color:var(--ink);font:700 16px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.topbar .tick small{color:var(--mut)}
+main{flex:1}
+.band{padding:26px 28px 40px}
+.wrap{max-width:1280px}
+.view .wrap>h2{margin-bottom:6px}
+.view .wrap>p.mut{font-size:15px}
+.kpis{border-top:0;gap:12px;grid-template-columns:repeat(12,minmax(0,1fr))}.kpis .kpi{grid-column:span 3}.kpis .kpi:nth-child(n+5){grid-column:span 4}@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi,.kpis .kpi:nth-child(n+5){grid-column:auto}}
+#figCna{min-height:440px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px}
+.kpi b{font-family:Inter,sans-serif;font-weight:700;font-size:clamp(22px,2.2vw,28px)}
+.kpis .kpi.hl{background:var(--g);border-color:var(--g)}.kpis .kpi.hl b,.kpis .kpi.hl span,.kpis .kpi.hl i{color:#fff}
+.two>div,.nbwrap>div,.gauge>div:not(.panel),.calc>div:not(.panel),.cards~.scroll,#v-exportacao .wrap>.scroll,#v-interno .wrap>.scroll{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel{background:var(--card);border-radius:12px}
+.card{background:var(--card);border-radius:12px}
+.fig{min-height:300px}
+.trio div{border-top:0;background:var(--ground);border-radius:10px;padding:12px}
+.trio b{font-family:Inter,sans-serif;font-weight:700;font-size:22px}
+.big{font-family:Inter,sans-serif;font-weight:700}
+.t th{background:light-dark(#eef3f0,#18221d);border-bottom:1px solid var(--line);color:light-dark(#3d4a45,#b5c4bc);font-weight:600;font-size:12.5px}
+.t td{font-size:14.5px}.t td:first-child{white-space:nowrap}.t tbody tr:hover td{background:light-dark(#f7faf8,#16201b)}
+.note{background:var(--ground);border-left:0;border-radius:8px;padding:10px 12px;font-size:12.5px}
+.news li{padding:12px 0}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:18px 28px 26px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut);background:var(--card)}
+.foot div:last-child{max-width:70ch}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px}.side .cli,.side .by{display:none}.side nav{order:3;width:100%;flex-direction:row;overflow-x:auto}.side nav a{flex:none;padding:9px 12px}.side .upd{margin:0 0 0 auto;flex-direction:row;align-items:center}.side .upd span{display:none}.topbar{position:static}.tb,.topbar .tick,.band,.foot{padding-left:16px;padding-right:16px}}
+@media(max-width:520px){.side .upd{width:100%;margin:0}.side .upd button{flex:1}.conf{display:none}}
+@media print{.side,.topbar .tick,.upd,#btnUpd{display:none!important}.app{display:block}.topbar{position:static;border:0}.view{display:block!important;break-before:page}.view:first-of-type{break-before:auto}body{background:#fff}.kpi,.two>div,.nbwrap>div,.panel,.card{break-inside:avoid}}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=2)=>(+v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=v=>'R$ '+fmt(v);
+const store={get(k,d){try{const v=localStorage.getItem('radar2.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('radar2.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Dados do dia (substituídos pela base ao atualizar) ---------- */
+let DATA={atualizado_em:'2026-12-10T12:00:00-03:00',
+ tsr20:{v:257.6,data:'09/12/2026',contrato:'SICOM TSR20 jan/27',fonte:'SGX-SICOM via RTAS'},
+ rss3:{v:279.9,data:'09/12/2026',contrato:'SICOM RSS3 jan/27'},
+ smr20:{v:259.95,data:'09/12/2026',fonte:'MRB, físico FOB'},
+ usdbrl:{v:5.69,data:'07/12/2026',fonte:'Dólar comercial, fechamento'},
+ cna:{v:18.29,mes:'out/26',fonte:'CNA/IEA-SP',ref_tsr:257,ref_fx:5.10},
+ coagulo:{v:4.68,mes:'jul/26',fonte:'IEA-SP, DRC 53%',obs:'último publicado (28/10/2026); dez/26 ainda não divulgado'},
+ geb:{v:11.96,per:'jun/jul 26',fonte:'Referência GEB-10 SP, bimestral'},
+ geb_serie:[['mar/25',13.22,'fev/mar 25'],['mar/26',10.85,'fev/mar 26'],['mai/26',11.35,'abr/mai 26'],['jul/26',11.96,'jun/jul 26']],
+ cna_serie:[['dez/24',17.60],['jan/25',16.24],['fev/25',15.49],['mar/25',15.40],['abr/25',13.21],['mai/25',13.70],['jun/25',13.04],['jul/25',13.16],['dez/25',12.81],['jan/26',13.91],['mar/26',13.87],['abr/26',13.90],['mai/26',15.24],['jun/26',16.38],['out/26',18.29]],
+ noticias:[
+  {data:'10/12/2026',titulo:'Mercado de Kuala Lumpur fecha em alta',resumo:'Borracha malaia acompanhou a alta dos futuros regionais; contratos japoneses subiram pela quarta sessão seguida, com iene fraco e oferta curta.',fonte:'Bernama',url:'https://bernama.com/lite/news.php?id=2500975'},
+  {data:'09/12/2026',titulo:'TSR20 em Singapura ajusta a 257,6 centavos de dólar por quilo',resumo:'Contrato de janeiro de 2027 da SGX-SICOM; o RSS3 ajustou a 279,9 e o SMR20 físico foi a 259,95 centavos.',fonte:'RTAS',url:'https://www.rtas.sg/rubber-prices/'},
+  {data:'03/12/2026',titulo:'Futuros de borracha na máxima de duas semanas',resumo:'Oferta apertada nos principais produtores levou o benchmark acima de 249 centavos de dólar por quilo.',fonte:'Trading Economics',url:'https://tradingeconomics.com/commodity/rubber/news/606669'},
+  {data:'29/11/2026',titulo:'Importados chegam a 71% da reposição de pneus',resumo:'ANIP compara: eram 26% em 2020. Importadores contestam e atribuem a perda à baixa produtividade das fábricas locais.',fonte:'AutoPapo',url:'https://autopapo.com.br/curta/guerra-pneus-importadores-acusam-nacionais-baixa-produtividade/'},
+  {data:'25/11/2026',titulo:'Índice da borracha importada bate recorde em outubro',resumo:'Referência CNA/IEA fechou outubro em R$ 18,29/kg, maior valor da série, alta de 1,6% no mês.',fonte:'CNA',url:'https://cnabrasil.org.br/storage/arquivos/files/Panorama-do-Agro-9-a-13-de-novembro-Ed-41.pdf'},
+  {data:'10/11/2026',titulo:'Imposto de importação do pneu de passeio vai a 30%',resumo:'Resolução Gecex 978/2026 vale por 12 meses; pneus de carga continuam com a alíquota de 16%.',fonte:'Autodata',url:'https://www.autodata.com.br/noticias/2026/11/10/governo-eleva-para-30-aliquota-do-imposto-de-importacao-de-pneus-de-passeio/139754/'}
+ ]};
+let COMEX={"fonte":"Comex Stat (MDIC/SECEX), peso líquido em toneladas; preços médios em US$/kg","bn_exp":{"anual":[[2021,1292.3,2.138],[2022,663.6,2.953],[2023,3955.8,2.607],[2024,9151.0,2.19],[2025,6232.3,2.582],[2026,11479.9,2.722]],"mensal":[["2021-01",422.2,1.967],["2021-02",64.8,1.885],["2021-03",21.0,2.107],["2021-05",0.0,12.0],["2021-06",126.9,2.258],["2021-07",302.4,2.31],["2021-08",81.2,1.961],["2021-09",0.0,115.0],["2021-10",192.8,2.202],["2021-11",80.9,2.424],["2022-02",1.2,5.813],["2022-03",0.0,26.667],["2022-04",50.6,2.173],["2022-05",174.7,2.171],["2022-06",0.1,6.068],["2022-07",237.9,3.217],["2022-08",0.0,null],["2022-09",86.1,3.301],["2022-10",0.0,13.0],["2022-11",0.0,null],["2022-12",113.0,3.658],["2023-01",300.0,2.892],["2023-02",277.0,2.5],["2023-03",252.0,2.696],["2023-04",189.0,2.5],["2023-05",252.5,2.335],["2023-06",434.7,2.443],["2023-07",399.0,2.701],["2023-08",242.6,2.701],["2023-09",566.8,2.7],["2023-10",293.8,2.7],["2023-11",361.0,2.665],["2023-12",387.3,2.406],["2024-01",247.8,2.191],["2024-02",194.2,2.208],["2024-03",445.2,1.983],["2024-04",1157.6,1.998],["2024-05",370.2,2.06],["2024-06",233.7,2.226],["2024-07",683.0,2.333],["2024-08",1084.9,2.148],["2024-09",763.9,2.171],["2024-10",1076.5,2.181],["2024-11",1784.7,2.271],["2024-12",1109.2,2.355],["2025-01",610.5,5.023],["2025-02",923.1,2.382],["2025-03",315.6,2.38],["2025-04",0.5,5.47],["2025-05",154.4,2.567],["2025-06",781.1,2.323],["2025-07",640.5,2.114],["2025-08",154.4,2.317],["2025-09",478.8,2.351],["2025-10",632.1,2.42],["2025-11",948.1,2.124],["2025-12",593.2,2.496],["2026-01",1.1,2.587],["2026-02",833.1,2.335],["2026-03",542.6,2.468],["2026-04",845.3,2.381],["2026-05",1032.2,2.598],["2026-06",2495.2,2.786],["2026-07",2039.7,2.87],["2026-08",350.7,2.686],["2026-09",1651.7,2.804],["2026-10",1095.8,2.932],["2026-11",592.6,2.83]],"ytd":{"2021":1292.3,"2022":550.6,"2023":3568.5,"2024":8041.8,"2025":5639.1,"2026":11479.9},"paises":{"2024":[["México",4257.1,2.138],["Argentina",2800.9,2.309],["Turquia",1162.8,2.071],["Romênia",638.4,2.198],["Estados Unidos",101.3,2.563],["Chile",84.9,2.058],["Rússia",56.7,2.47],["Peru",43.2,1.52],["Portugal",3.6,4.511],["Bolívia",2.0,4.0],["França",0.0,36.5],["Paraguai",0.0,18.2]],"2025":[["Romênia",3118.5,2.229],["México",2646.0,2.399],["Argentina",259.8,2.497],["Chile",144.2,13.601],["Colômbia",60.5,2.8],["Bolívia",2.0,4.2],["Portugal",1.2,3.897],["Paraguai",0.0,7.0],["Singapura",0.0,8.286],["Estados Unidos",0.0,9.375]],"2026":[["México",4476.2,2.605],["Romênia",3765.3,2.664],["Estados Unidos",2028.6,3.147],["Argentina",1208.3,2.622],["Bolívia",1.0,4.7],["Portugal",0.5,3.198],["Malásia",0.0,0.067],["Paraguai",0.0,13.667]]},"ultimo":"2026-11"},"bn_imp":{"anual":[[2021,145612.3,1.974],[2022,164862.5,2.182],[2023,108062.5,1.701],[2024,91836.8,1.997],[2025,112540.5,2.193],[2026,80319.3,2.354]],"mensal":[["2021-01",9378.7,1.684],["2021-02",9373.1,1.767],["2021-03",16728.8,1.823],["2021-04",14690.7,1.891],["2021-05",11863.9,1.915],["2021-06",11311.9,2.039],["2021-07",13815.5,1.963],["2021-08",7879.3,2.156],["2021-09",11710.6,2.174],["2021-10",11524.0,2.066],["2021-11",14042.3,2.086],["2021-12",13293.5,2.134],["2022-01",12149.5,2.172],["2022-02",12371.9,2.134],["2022-03",14919.5,2.216],["2022-04",14625.6,2.274],["2022-05",15228.4,2.338],["2022-06",14166.9,2.32],["2022-07",9234.8,2.342],["2022-08",15549.5,2.241],["2022-09",15117.5,2.184],["2022-10",16053.7,2.088],["2022-11",14869.8,1.958],["2022-12",10575.5,1.886],["2023-01",11924.5,1.795],["2023-02",9385.1,1.749],["2023-03",6356.0,1.826],["2023-04",10207.8,1.795],["2023-05",12033.0,1.741],["2023-06",5791.1,1.657],["2023-07",9900.5,1.643],["2023-08",11705.3,1.629],["2023-09",9256.8,1.625],["2023-10",8392.7,1.617],["2023-11",6700.0,1.642],["2023-12",6409.6,1.644],["2024-01",6911.5,1.717],["2024-02",5218.1,1.749],["2024-03",7058.7,1.773],["2024-04",9126.5,1.865],["2024-05",7244.0,1.907],["2024-06",5630.1,2.02],["2024-07",6619.0,2.036],["2024-08",7016.5,2.065],["2024-09",10136.3,2.171],["2024-10",9197.7,2.11],["2024-11",9703.1,2.14],["2024-12",7975.2,2.201],["2025-01",10129.6,2.258],["2025-02",10077.9,2.28],["2025-03",10005.8,2.336],["2025-04",12072.5,2.31],["2025-05",8459.1,2.355],["2025-06",8851.2,2.273],["2025-07",12560.9,2.166],["2025-08",8670.2,2.09],["2025-09",9461.5,2.014],["2025-10",7608.0,2.03],["2025-11",7165.8,2.023],["2025-12",7478.0,2.056],["2026-01",7172.6,2.043],["2026-02",4922.1,2.149],["2026-03",8752.2,2.131],["2026-04",9058.6,2.184],["2026-05",7819.3,2.26],["2026-06",6348.7,2.3],["2026-07",7554.6,2.428],["2026-08",7873.6,2.498],["2026-09",7379.2,2.66],["2026-10",6943.5,2.618],["2026-11",6494.8,2.672]],"ytd":{"2021":132318.7,"2022":154287.1,"2023":101652.9,"2024":83861.6,"2025":105062.6,"2026":80319.3},"paises":{"2024":[["Indonésia",30822.1,2.076],["Tailândia",24217.3,2.05],["Costa do Marfim",17538.8,1.789],["Malásia",12818.6,1.977],["Vietnã",3141.4,2.197],["Colômbia",2057.6,1.768],["México",403.2,1.958],["Guatemala",268.4,2.185],["Singapura",267.1,1.859],["Gana",121.0,1.525],["Libéria",105.8,2.248],["Japão",31.5,3.482]],"2025":[["Indonésia",37199.9,2.207],["Tailândia",28295.0,2.298],["Costa do Marfim",26678.9,2.06],["Malásia",11266.9,2.19],["Colômbia",5100.5,1.986],["Vietnã",3165.9,2.489],["Taiwan (Formosa)",272.2,2.457],["Camarões",141.1,2.145],["Brasil",105.0,2.744],["Guatemala",82.7,2.182],["Singapura",80.6,2.148],["França",42.6,2.292]],"2026":[["Indonésia",27720.0,2.38],["Tailândia",21758.6,2.437],["Costa do Marfim",13879.0,2.138],["Malásia",9883.4,2.385],["Colômbia",3589.7,2.241],["Vietnã",2784.8,2.57],["Singapura",317.5,2.216],["Países Baixos (Holanda)",121.0,2.459],["Costa Rica",60.5,2.379],["Estados Unidos",60.5,2.441],["Camarões",40.3,2.269],["Gana",40.3,2.157]]},"ultimo":"2026-11"},"pn_pas":{"anual":[[2021,130936.3,3.454],[2022,146542.4,3.748],[2023,231322.3,3.166],[2024,282323.8,3.234],[2025,251514.2,3.06],[2026,300620.9,2.92]],"mensal":[["2021-01",12492.7,3.032],["2021-02",11626.1,3.167],["2021-03",11698.6,3.346],["2021-04",10578.6,3.359],["2021-05",11719.2,3.34],["2021-06",10943.7,3.309],["2021-07",9591.2,3.462],["2021-08",10323.3,3.514],["2021-09",10730.6,3.695],["2021-10",11339.3,3.683],["2021-11",8554.2,3.866],["2021-12",11338.8,3.847],["2022-01",10934.0,3.952],["2022-02",8583.8,3.92],["2022-03",12095.7,3.827],["2022-04",8335.4,3.793],["2022-05",8971.7,3.737],["2022-06",8926.4,3.624],["2022-07",10360.6,3.805],["2022-08",14659.4,3.689],["2022-09",11971.8,3.795],["2022-10",15722.1,3.859],["2022-11",17449.8,3.729],["2022-12",18531.8,3.451],["2023-01",17436.1,3.39],["2023-02",14768.6,3.411],["2023-03",15151.6,3.428],["2023-04",16869.8,3.361],["2023-05",19079.1,3.198],["2023-06",19269.5,3.065],["2023-07",19938.8,3.107],["2023-08",23310.0,3.159],["2023-09",20806.9,3.066],["2023-10",18571.8,3.06],["2023-11",22636.7,3.008],["2023-12",23483.4,2.974],["2024-01",24805.4,3.007],["2024-02",23216.2,3.034],["2024-03",23096.1,3.064],["2024-04",29187.9,3.082],["2024-05",22769.8,3.098],["2024-06",22492.0,3.164],["2024-07",22628.1,3.255],["2024-08",26008.6,3.373],["2024-09",22011.5,3.504],["2024-10",24638.2,3.471],["2024-11",20888.4,3.473],["2024-12",20581.7,3.35],["2025-01",23308.2,3.282],["2025-02",17142.3,3.281],["2025-03",14564.7,3.194],["2025-04",16058.0,3.209],["2025-05",16380.2,3.071],["2025-06",17805.6,3.015],["2025-07",25545.5,2.963],["2025-08",19333.7,3.139],["2025-09",25414.3,3.067],["2025-10",25293.6,2.983],["2025-11",24306.5,2.883],["2025-12",26361.8,2.846],["2026-01",29742.1,2.735],["2026-02",23700.4,2.733],["2026-03",26946.3,2.738],["2026-04",23735.4,2.793],["2026-05",26341.3,2.779],["2026-06",29295.6,2.783],["2026-07",29797.0,2.91],["2026-08",26549.4,3.133],["2026-09",28312.6,3.233],["2026-10",33790.2,3.081],["2026-11",22410.6,3.184]],"ytd":{"2021":119597.5,"2022":128010.6,"2023":207838.9,"2024":261742.1,"2025":225152.4,"2026":300620.9},"paises":{"2024":[["China",218100.1,2.982],["Vietnã",21376.5,3.222],["Índia",7013.0,3.396],["México",5995.4,4.172],["Argentina",5544.4,4.896],["Tailândia",3268.8,3.662],["Camboja",3002.7,3.331],["Malásia",2829.6,3.367],["Indonésia",2698.2,3.374],["Sri Lanka",2032.4,3.253],["Coreia do Sul",1375.1,4.695],["Japão",1091.9,6.762]],"2025":[["China",200554.3,2.785],["Vietnã",21998.8,3.034],["Camboja",4874.1,2.898],["Índia",3933.4,3.278],["Tailândia",3554.8,3.809],["Argentina",2193.7,5.09],["México",2119.8,5.404],["Indonésia",1763.9,3.125],["Polônia",1482.5,6.591],["Japão",1126.1,6.237],["Coreia do Sul",874.6,4.376],["Alemanha",744.6,10.456]],"2026":[["China",246251.5,2.691],["Vietnã",17777.7,2.934],["Camboja",10979.3,2.837],["Indonésia",4454.1,2.93],["Índia",3552.6,3.141],["Tailândia",3404.9,4.05],["Malásia",2230.3,3.027],["Argentina",1849.5,7.07],["Japão",1435.8,5.631],["Coreia do Sul",1078.5,4.554],["México",961.6,5.944],["Polônia",837.8,7.233]]},"ultimo":"2026-11"},"pn_car":{"anual":[[2021,130972.9,3.131],[2022,175121.4,3.387],[2023,223806.7,2.87],[2024,258425.3,2.841],[2025,262881.4,2.61],[2026,341417.2,2.57]],"mensal":[["2021-01",5417.5,2.682],["2021-02",9160.8,2.697],["2021-03",9835.6,2.911],["2021-04",9972.2,2.962],["2021-05",11950.5,2.939],["2021-06",8579.9,3.067],["2021-07",12284.4,3.198],["2021-08",12630.1,3.174],["2021-09",12861.5,3.25],["2021-10",11232.5,3.306],["2021-11",12367.3,3.444],["2021-12",14680.5,3.426],["2022-01",12052.9,3.514],["2022-02",11367.1,3.489],["2022-03",15732.2,3.521],["2022-04",11571.3,3.439],["2022-05",12064.0,3.37],["2022-06",11204.6,3.347],["2022-07",11177.8,3.378],["2022-08",16641.6,3.387],["2022-09",14663.7,3.445],["2022-10",17584.4,3.372],["2022-11",20336.1,3.331],["2022-12",20725.8,3.187],["2023-01",18626.9,3.032],["2023-02",18312.0,3.039],["2023-03",17035.4,2.935],["2023-04",16957.9,2.926],["2023-05",19845.2,2.879],["2023-06",17464.5,2.874],["2023-07",19225.0,2.847],["2023-08",22350.6,2.832],["2023-09",17658.1,2.82],["2023-10",15883.3,2.829],["2023-11",18336.9,2.724],["2023-12",22110.9,2.742],["2024-01",23140.1,2.747],["2024-02",22193.0,2.791],["2024-03",18395.2,2.801],["2024-04",23500.2,2.756],["2024-05",23398.9,2.766],["2024-06",22547.0,2.759],["2024-07",25284.1,2.855],["2024-08",26385.4,2.929],["2024-09",21530.6,2.976],["2024-10",19324.2,2.97],["2024-11",17040.5,2.897],["2024-12",15686.0,2.88],["2025-01",19763.1,2.832],["2025-02",16565.0,2.734],["2025-03",11225.3,2.748],["2025-04",15103.8,2.669],["2025-05",13982.4,2.617],["2025-06",15433.0,2.53],["2025-07",24635.2,2.537],["2025-08",23341.1,2.622],["2025-09",28877.1,2.67],["2025-10",30877.7,2.586],["2025-11",28796.8,2.521],["2025-12",34281.0,2.475],["2026-01",33171.6,2.479],["2026-02",32777.8,2.469],["2026-03",35996.8,2.463],["2026-04",31606.7,2.448],["2026-05",30662.5,2.464],["2026-06",32277.3,2.495],["2026-07",29227.2,2.577],["2026-08",28774.2,2.667],["2026-09",27392.7,2.747],["2026-10",34781.4,2.749],["2026-11",24749.0,2.801]],"ytd":{"2021":116292.3,"2022":154395.6,"2023":201695.8,"2024":242739.3,"2025":228600.5,"2026":341417.2},"paises":{"2024":[["Vietnã",91822.8,2.793],["China",54309.1,2.535],["Malásia",40667.2,2.99],["Índia",25963.5,3.04],["Tailândia",16844.4,2.421],["Argentina",6991.7,3.522],["Paquistão",4402.6,2.677],["Camboja",4114.3,3.01],["Japão",3236.5,2.74],["México",2925.0,3.064],["Luxemburgo",1540.2,4.628],["Alemanha",1365.6,5.723]],"2025":[["Vietnã",112817.1,2.539],["China",56245.9,2.39],["Camboja",26895.3,2.653],["Índia",20380.4,3.088],["Tailândia",17442.4,2.286],["Indonésia",8033.1,2.5],["Paquistão",6275.0,2.435],["Malásia",4801.2,2.875],["Argentina",2564.0,3.865],["México",2025.6,2.978],["Luxemburgo",1656.3,5.171],["França",1179.1,7.524]],"2026":[["Vietnã",133713.1,2.513],["China",71078.2,2.476],["Camboja",51689.8,2.583],["Indonésia",33032.9,2.535],["Tailândia",19118.7,2.328],["Índia",13307.0,3.042],["Paquistão",9251.1,2.44],["Malásia",3556.6,2.87],["França",1363.8,6.963],["México",1363.3,2.985],["Argentina",828.2,4.227],["Espanha",801.3,4.957]]},"ultimo":"2026-11"},"ultimo":"2026-11"};
+
+/* ---------- Faixa de cotações ---------- */
+const renderTick=()=>{const T=[[fmt(DATA.tsr20.v,1)+'¢','TSR20 SGX · US¢/kg · '+DATA.tsr20.data],[fmt(DATA.rss3.v,1)+'¢','RSS3 SGX · '+DATA.rss3.data],[fmt(DATA.smr20.v,2)+'¢','SMR20 físico · '+DATA.smr20.data],['R$ '+fmt(DATA.usdbrl.v,2),'Dólar · '+DATA.usdbrl.data],[R(DATA.geb.v),'GEB-10 SP · '+DATA.geb.per],[R(gebPrev()),'GEB-10 estimado · dez/26'],[R(DATA.cna.v),'Paridade CNA/IEA · '+DATA.cna.mes]];
+ $('#tick').innerHTML=T.map(t=>`<div><b>${esc(t[0])}</b><small>${esc(t[1])}</small></div>`).join('')};
+
+/* ---------- Prévia de paridade ---------- */
+const F=[['tsr','TSR20 FOB Ásia, hoje','US$/kg · SGX-SICOM, contrato mais próximo',2.576,.001],['fx','Câmbio, hoje','R$/US$',5.69,.01],['rtsr','TSR20 no mês do índice oficial','US$/kg · média aproximada',2.57,.001],['rfx','Câmbio no mês do índice oficial','R$/US$ · média aproximada',5.10,.01],['frete','Frete marítimo Ásia–Santos','US$/kg',0.12,.01],['seg','Seguro','% do FOB',0.3,.1],['ii','Imposto de importação','% · Gecex, até ago/2027',10.8,.1],['pc','PIS/Cofins-importação não recuperável','% · 0 para quem recupera crédito',0,.01],['porto','Porto, despacho e armazenagem','R$/kg',0.30,.01],['fint','Frete Santos–fábrica','R$/kg',0.25,.01],['des','GEB-10 nacional em % da paridade','% · média fev–jul/26: 76%',76,1]];
+const fixed=Object.fromEntries(F.slice(4).map(f=>[f[0],f[3]]));
+const prev=()=>DATA.cna.v*calc(P).tot/calc(Object.assign({},P,{tsr:P.rtsr,fx:P.rfx})).tot;
+const gebPrev=()=>prev()*P.des/100;
+const varRef=()=>(calc(P).tot/calc(Object.assign({},P,{tsr:P.rtsr,fx:P.rfx})).tot-1)*100;
+const dayVals=()=>({tsr:+(DATA.tsr20.v/100).toFixed(4),fx:DATA.usdbrl.v,rtsr:+((DATA.cna.ref_tsr||257)/100).toFixed(4),rfx:+(DATA.cna.ref_fx||5.10)});
+let P=Object.assign({},fixed,store.get('par',{}),dayVals());
+$('#flds').innerHTML=F.map(f=>`<div class="fld"><label for="i-${f[0]}">${f[1]}<small>${f[2]}</small></label><input id="i-${f[0]}" type="number" inputmode="decimal" step="${f[4]}" value="${P[f[0]]}"></div>`).join('');
+const syncInputs=()=>F.forEach(f=>{$('#i-'+f[0]).value=P[f[0]]});
+const calc=p=>{const fob=p.tsr,fr=p.frete,seg=fob*p.seg/100,cif=fob+fr+seg,cifR=cif*p.fx,ii=cifR*p.ii/100,af=fr*p.fx*.08,pc=cifR*p.pc/100;return{cif,ii,af,pc,fobR:fob*p.fx,frR:(fr+seg)*p.fx,tot:cifR+ii+af+pc+p.porto+p.fint}};
+const renderPar=()=>{const c=calc(P),pv=prev(),gp=gebPrev(),d=varRef();if(typeof renderComex==='function'&&typeof NB!=='undefined')setTimeout(renderComex);$('#pBig').innerHTML=fmt(gp)+' <small>R$/kg</small>';
+ $('#pHow').textContent=`= prévia da paridade de dez/26 (${R(pv)}) × ${fmt(P.des,0)}%, relação média entre GEB-10 e paridade em 2026. Contra o último GEB-10 publicado (${R(DATA.geb.v)}, ${DATA.geb.per}): ${gp>=DATA.geb.v?'+':'−'}${fmt(Math.abs(gp/DATA.geb.v*100-100),1)}%.`;
+ $('#pGeb').textContent=R(DATA.geb.v);$('#pGebM').textContent=DATA.geb.per;$('#pPrev').textContent=R(pv);$('#pPrevM').textContent=`out/26 corrigido em ${d>=0?'+':'−'}${fmt(Math.abs(d),1)}%`;
+ $('#pCna').textContent=R(DATA.cna.v);$('#pCnaM').textContent=DATA.cna.mes+', último publicado';$('#pCoag').textContent=R(DATA.coagulo.v);$('#pCoagM').textContent=DATA.coagulo.fonte+' · '+DATA.coagulo.mes+(DATA.coagulo.obs?' · '+DATA.coagulo.obs:'');
+ const cmap=Object.fromEntries(DATA.cna_serie),GP=[['fev/mar 25',13.22,['fev/25','mar/25']],['fev/mar 26',10.85,['mar/26']],['abr/mai 26',11.35,['abr/26','mai/26']],['jun/jul 26',11.96,['jun/26']]];
+ $('#gebTbl tbody').innerHTML=GP.map(g=>{const v=g[2].map(m=>cmap[m]).filter(Boolean),cv=v.reduce((a,b)=>a+b,0)/v.length;return`<tr><td>${g[0]}</td><td class="n">${R(g[1])}</td><td class="n">${R(cv)}${v.length<g[2].length?'':''}</td><td class="n"><b>${fmt(g[1]/cv*100,0)}%</b></td></tr>`}).join('')+`<tr><td>dez/26 (estimado)</td><td class="n"><b>${R(gp)}</b></td><td class="n">${R(pv)}</td><td class="n">${fmt(P.des,0)}%</td></tr>`;
+ const rows=[['TSR20 FOB',c.fobR,''],['Frete e seguro',c.frR,''],['Imposto de importação',c.ii,'tax'],['AFRMM',c.af,'tax'],['PIS/Cofins',c.pc,'tax'],['Porto e despacho',P.porto,''],['Frete interno',P.fint,'']].filter(r=>r[1]>0);
+ let acc=0;$('#wf').innerHTML=rows.map(r=>{const l=acc/c.tot*100,w=Math.max(r[1]/c.tot*100,.5);acc+=r[1];return`<div class="wr ${r[2]}"><span>${r[0]}</span><div class="bar"><i style="left:${l}%;width:${w}%"></i></div><span class="v">${fmt(r[1])}</span></div>`}).join('')+`<div class="wr tot"><span>Custo hoje</span><div class="bar"><i style="left:0;width:100%"></i></div><span class="v">${fmt(c.tot)}</span></div>`;
+ const{tsr,fx,rtsr,rfx,...rest}=P;store.set('par',rest);renderTick();renderPan();renderSc();renderNet()};
+$('#flds').addEventListener('input',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value);if(!isNaN(v)){P[k]=v;renderPar()}});
+$('#useDay').addEventListener('click',()=>{Object.assign(P,dayVals());syncInputs();renderPar()});
+const PRE={cambio:()=>({fx:6.00}),queda:()=>({tsr:+(DATA.tsr20.v/100*.9).toFixed(4)}),alta:()=>({tsr:+(DATA.tsr20.v/100*1.1).toFixed(4)})};
+document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{Object.assign(P,dayVals(),PRE[b.dataset.pre]());syncInputs();renderPar()}));
+
+/* ---------- Panorama ---------- */
+const figCna=$('#figCna');
+const renderPan=()=>{const K=[['hl',R(gebPrev()),'GEB-10 nacional estimado','dez/26, cotações de hoje'],['',R(DATA.geb.v),'Referência GEB-10 SP',DATA.geb.per+', último publicado'],['',R(prev()),'Paridade de importação, prévia',`dez/26 · oficial ${DATA.cna.mes}: ${R(DATA.cna.v)}`],['',R(DATA.coagulo.v),'Coágulo pago ao produtor',`${DATA.coagulo.fonte} · ${DATA.coagulo.mes}`+(DATA.coagulo.obs?` · ${DATA.coagulo.obs}`:'')],['',Math.round(yt('bn_exp',lastY())).toLocaleString('pt-BR')+' t','Exportação de GEB-10',mesTxt()+` · ${fmt(yt('bn_exp',lastY())/yt('bn_exp',lastY()-1)*100-100,0)}% sobre ${lastY()-1}`],['',Math.round(yt('bn_imp',lastY())/1000)+' mil t','Importação de borracha técnica',mesTxt()+` · ${fmt(yt('bn_imp',lastY())/yt('bn_imp',lastY()-1)*100-100,0)}% sobre ${lastY()-1}`],['',Math.round(pn().desl/1000)+' mil t','Borracha natural dentro dos pneus importados','por ano, '+mesTxt()+' anualizado']];
+ $('#kpis').innerHTML=K.map(k=>`<div class="kpi ${k[0]}"><b>${esc(k[1])}</b><span>${esc(k[2])}</span><i>${esc(k[3])}</i></div>`).join('');
+ $('#news').innerHTML=(DATA.noticias||[]).slice(0,7).map(n=>`<li><time>${esc(n.data)}</time> · <span class="sm mut">${esc(n.fonte)}</span><b>${esc(n.titulo)}</b><p>${esc(n.resumo)}</p>${/^https:\/\//.test(n.url||'')?`<a href="${esc(n.url)}" target="_blank" rel="noopener">Ler na fonte</a>`:''}</li>`).join('')||'<li class="mut">Sem notícias na base.</li>';
+ const IND=[['TSR20 Singapura',fmt(DATA.tsr20.v,1)+' US¢/kg','Base do custo de importação e do preço exportável','Diária','SGX-SICOM'],['Dólar comercial','R$ '+fmt(DATA.usdbrl.v),'Converte a bolsa em reais e move o índice interno','Diária','B3/Banco Central'],['Referência GEB-10 SP',R(DATA.geb.v)+' ('+DATA.geb.per+')','Preço do granulado nacional','Bimestral','APABOR (metodologia), CNA/IEA'],['Paridade de importação',R(DATA.cna.v)+' ('+DATA.cna.mes+')','Teto do GEB-10: custo do TSR20 importado posto fábrica','Mensal','CNA/IEA-SP'],['Coágulo DRC 53%',R(DATA.coagulo.v)+' ('+DATA.coagulo.mes+')','Custo da matéria-prima da usina','Mensal','IEA-SP'],['Pneus importados',Math.round((yt('pn_pas',lastY())+yt('pn_car',lastY()))/1000)+' mil t ('+mesTxt()+')','Mede quanto volume a indústria compradora perde','Mensal','Comex Stat; ANIP'],['Importação de borracha técnica (4001.22)',Math.round(yt('bn_imp',lastY())/1000)+' mil t ('+mesTxt()+')','Concorrência direta do GEB-10 no mercado interno','Mensal','Comex Stat'],['Exportação de GEB-10 (4001.22)',Math.round(yt('bn_exp',lastY())).toLocaleString('pt-BR')+' t ('+mesTxt()+')','Mostra os mercados que já compram do Brasil','Mensal','Comex Stat'],['Produção mundial','15,04 Mt (2026)','Oferta global e pressão sobre a bolsa','Trimestral','ANRPC'],['Importações mundiais por país (SH 4001)','ver Exportação','Mostra mercados em expansão','Mensal','UN Comtrade, GTAIC'],['Petróleo e borracha sintética','a acompanhar','Define a troca entre borracha natural e sintética','Semanal','ICE'],['Frete marítimo','ver Exportação','Altera paridade e preço exportável','Semanal','Armadores, Drewry']];
+ $('#ind tbody').innerHTML=IND.map(r=>`<tr><td data-l="Indicador"><b>${esc(r[0])}</b></td><td class="n" data-l="Último valor">${esc(r[1])}</td><td data-l="Por que importa">${esc(r[2])}</td><td data-l="Frequência">${esc(r[3])}</td><td data-l="Fonte">${esc(r[4])}</td></tr>`).join('');
+ drawCna()};
+const MM=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mIdx=l=>{const[m,y]=String(l).split('/');return(+y)*12+MM.indexOf(m)};
+const drawCna=()=>{const W=figCna.clientWidth,H=figCna.clientHeight;if(!W)return;const S=(DATA.cna_serie||[]).slice(-16),G=(DATA.geb_serie||[]),pv=prev(),gp=gebPrev();
+ const i0=Math.min(mIdx(S[0][0]),...G.map(g=>mIdx(g[0]))),i1=mIdx('dez/26'),vals=S.map(s=>s[1]).concat(G.map(g=>g[1]),pv,gp),lo=Math.floor(Math.min(...vals))-1,hi=Math.ceil(Math.max(...vals))+1,m={l:40,r:W<520?22:40,t:24,b:30};
+ const x=i=>m.l+(i-i0)*(W-m.l-m.r)/(i1-i0),y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo);let g='';const st=(hi-lo)>8?2:1;
+ for(let v=lo;v<=hi;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ const line=(arr,col,w)=>{let d='',dd='';for(let k=1;k<arr.length;k++){const a=arr[k-1],b=arr[k],seg=`M${x(mIdx(a[0]))},${y(a[1])}L${x(mIdx(b[0]))},${y(b[1])}`;mIdx(b[0])-mIdx(a[0])>(col==='g'?1:2)?dd+=seg:d+=seg}return`<path d="${d}" fill="none" stroke="var(--${col})" stroke-width="${w}"/><path d="${dd}" fill="none" stroke="var(--${col})" stroke-width="2" stroke-dasharray="4 5" opacity=".55"/>`+arr.map(p=>`<circle cx="${x(mIdx(p[0]))}" cy="${y(p[1])}" r="3.5" fill="var(--${col})"/>`).join('')};
+ let ax='';for(let i=i0;i<=i1;i++){const lb=MM[i%12]+'/'+String(Math.floor(i/12)).padStart(2,'0');if(i%12===0||i===i1||(W>=700&&i%6===0))ax+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${lb}</text>`}
+ const xd=x(i1),Ls=S[S.length-1],Lg=G[G.length-1];
+ figCna.innerHTML=`<svg>${g}${line(S,'g',3)}${line(G,'ink',3)}<line x1="${x(mIdx(Ls[0]))}" y1="${y(Ls[1])}" x2="${xd}" y2="${y(pv)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/><line x1="${x(mIdx(Lg[0]))}" y1="${y(Lg[1])}" x2="${xd}" y2="${y(gp)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${xd}" cy="${y(pv)}" r="6" fill="var(--acc)"/><circle cx="${xd}" cy="${y(gp)}" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><text x="${xd-10}" y="${y(pv)-12}" text-anchor="end" style="fill:var(--ink);font-weight:600">paridade dez/26 ${fmt(pv)}</text><text x="${xd-10}" y="${y(gp)+22}" text-anchor="end" style="fill:var(--ink);font-weight:600">GEB-10 dez/26 ${fmt(gp)}</text><text x="${m.l+6}" y="${m.t+4}" style="fill:var(--g);font-weight:600">Paridade de importação CNA/IEA</text><text x="${m.l+6}" y="${y(Math.min(...G.map(q=>q[1])))+24}" style="fill:var(--ink);font-weight:600">Referência GEB-10 SP</text>${ax}</svg>`};
+const roCna=new ResizeObserver(drawCna);roCna.observe(figCna);
+
+/* ---------- Pneus ---------- */
+const F2=[['tp','Borracha natural no pneu de passeio','% do peso · estimativa técnica',15,.5],['tc','Borracha natural no pneu de carga','% do peso · estimativa técnica',25,.5],['pn','Reposição passeio: vendas nacionais','milhões de unidades, jan–ago 2026 (ANIP)',11.9,.1],['pi','Reposição passeio: importados','milhões de unidades, jan–ago 2026 (ANIP)',27.0,.1],['cn','Reposição carga: vendas nacionais','milhões de unidades, jan–ago 2026 (ANIP)',2.8,.1],['ci','Reposição carga: importados','milhões de unidades, jan–ago 2026 (ANIP)',7.2,.1],['ap','Imposto pneu de passeio','%',30,1],['ac','Imposto pneu de carga','%',16,1]];
+let Q=Object.assign(Object.fromEntries(F2.map(f=>[f[0],f[3]])),store.get('pn2',{}));
+$('#flds2').innerHTML=F2.map(f=>`<div class="fld"><label for="j-${f[0]}">${f[1]}<small>${f[2]}</small></label><input id="j-${f[0]}" type="number" inputmode="decimal" step="${f[4]}" value="${Q[f[0]]}"></div>`).join('');
+const lastM=()=>+String(COMEX.ultimo||'2026-11').slice(5),lastY=()=>+String(COMEX.ultimo||'2026-11').slice(0,4);
+const yv=(k,y)=>{const r=(COMEX[k].anual||[]).find(a=>a[0]===y);return r?r[1]:0},yt=(k,y)=>+((COMEX[k].ytd||{})[y]||0);
+const mesTxt=()=>`jan–${MM[lastM()-1]}/${String(lastY()).slice(2)}`;
+const pn=()=>{const Y=lastY(),an=12/lastM(),pp=yt('pn_pas',Y),pc=yt('pn_car',Y),pp0=yt('pn_pas',Y-1),pc0=yt('pn_car',Y-1),desl=(pp*Q.tp+pc*Q.tc)/100*an,bni=yt('bn_imp',Y),bni0=yt('bn_imp',Y-1),gr=((pp+pc)/(pp0+pc0)-1)*100,
+ tpu=Q.pn+Q.pi,tcu=Q.cn+Q.ci,imp=(Q.pi+Q.ci)/(tpu+tcu)*100,tw=(Q.ap*tpu+Q.ac*tcu)/(tpu+tcu),gap=Math.max(0,Math.min(100,(45-tw)/45*100));
+ return{Y,pp,pc,desl,bni,bni0,gr,tpu,tcu,imp,idx:Math.round(.55*imp+.25*Math.max(0,Math.min(gr,100))+.2*gap),an}};
+const renderPn=()=>{const r=pn();$('#tDesl').textContent=Math.round(r.desl/1000).toLocaleString('pt-BR')+' mil';$('#tDeslM').textContent=`${mesTxt()} anualizado`;
+ $('#tPnT').textContent=Math.round((r.pp+r.pc)/1000).toLocaleString('pt-BR')+' mil';$('#tPnTM').textContent=`${mesTxt()} · ${r.gr>=0?'+':'−'}${fmt(Math.abs(r.gr),0)}% sobre ${r.Y-1}`;
+ const vb=(r.bni/r.bni0-1)*100;$('#tBnI').textContent=Math.round(r.bni/1000).toLocaleString('pt-BR')+' mil';$('#tBnIM').textContent=`${mesTxt()} · ${vb>=0?'+':'−'}${fmt(Math.abs(vb),0)}% sobre ${r.Y-1}`;
+ $('#ipi').textContent=r.idx;$('#ipiM').style.left=Math.min(r.idx,100)+'%';
+ $('#pnTitle').textContent=`Os pneus importados trazem cerca de ${Math.round(r.desl/1000)} mil t de borracha natural por ano, ${r.desl>r.bni*r.an?'mais do que':'perto do que'} o Brasil importa diretamente (${Math.round(r.bni*r.an/1000)} mil t)`;
+ const yrs=COMEX.pn_pas.anual.map(a=>a[0]),mx=Math.max(...yrs.map(y=>yv('pn_pas',y)+yv('pn_car',y)));
+ $('#pnYears').innerHTML=yrs.map(y=>{const a=yv('pn_pas',y),b=yv('pn_car',y);return`<div class="nb"><span>${y}${y===r.Y?'*':''}</span><div class="tr" style="display:flex;background:var(--pan)"><i style="position:static;display:block;width:${a/mx*100}%;background:var(--acc);border-radius:4px 0 0 4px"></i><i style="position:static;display:block;width:${b/mx*100}%;background:var(--ink);border-radius:0 4px 4px 0"></i></div><span class="v">${Math.round((a+b)/1000)} mil</span></div>`}).join('');
+ const P2=Object.fromEntries((COMEX.pn_pas.paises[r.Y]||[]).map(x=>[x[0],x])),C2=Object.fromEntries((COMEX.pn_car.paises[r.Y]||[]).map(x=>[x[0],x])),tot=r.pp+r.pc;
+ const orig=[...new Set([...Object.keys(P2),...Object.keys(C2)])].map(k=>{const a=P2[k]?P2[k][1]:0,b=C2[k]?C2[k][1]:0,ca=P2[k]?P2[k][2]*a:0,cb=C2[k]?C2[k][2]*b:0;return[k,a,b,(ca+cb)/(a+b)]}).sort((x,y)=>(y[1]+y[2])-(x[1]+x[2])).slice(0,10);
+ $('#pnOrig tbody').innerHTML=orig.map(o=>`<tr><td data-l="País"><b>${esc(o[0])}</b></td><td class="n" data-l="Passeio (t)">${Math.round(o[1]).toLocaleString('pt-BR')}</td><td class="n" data-l="Carga (t)">${Math.round(o[2]).toLocaleString('pt-BR')}</td><td class="n" data-l="CIF US$/kg">${fmt(o[3],2)}</td><td class="n" data-l="Participação">${fmt((o[1]+o[2])/tot*100,1)}%</td></tr>`).join('');
+ $('#shares').innerHTML=[['Passeio',Q.pn/r.tpu*100],['Carga',Q.cn/r.tcu*100]].map(s=>`<div class="share"><span>${s[0]}</span><div class="bar"><b style="width:${s[1]}%">${fmt(s[1],0)}% nacional</b><s>${fmt(100-s[1],0)}%</s></div></div>`).join('');store.set('pn2',Q)};
+$('#flds2').addEventListener('input',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value);if(!isNaN(v)){Q[k]=v;renderPn()}});
+
+/* ---------- Mercado interno ---------- */
+const BUY0=[['Pirelli','Campinas SP · Feira de Santana BA',40000,0],['Goodyear','Americana SP',21000,4000],['Michelin','Itatiaia RJ (passeio) · Campo Grande RJ (carga)',15150,4545],['Sumitomo (Dunlop)','Fazenda Rio Grande PR',19000,1500],['Continental','Camaçari BA',13000,1000],['Bridgestone','Camaçari BA · Santo André SP (carga, agrícola)',11800,''],['Prometeon','Gravataí RS · Santo André SP (carga, agrícola)',0,3030],['Vipal','Bandas de rodagem e pneus de moto',''
+,''],['Indústria de artefatos','Correias, mangueiras, solados, peças técnicas','','']];
+let BUY=store.get('buy2',BUY0.map(b=>b.concat(['A qualificar'])));let G=Object.assign({ut:75,kp:1.3,kc:14,di:330},store.get('g',{}));
+['ut','kp','kc','di'].forEach(k=>{$('#g-'+k).value=G[k]});
+const ST=['A qualificar','Contato feito','Amostra enviada','Negociando','Cliente'];
+const pot=b=>{const p=+b[2]||0,c=+b[3]||0;return(p*G.kp+c*G.kc)*G.di*G.ut/100/12/1000};
+const renderBuy=()=>{const tot=BUY.reduce((a,b)=>a+pot(b),0),mx=Math.max(...BUY.map(pot),1);
+ $('#buyers tbody').innerHTML=BUY.map((b,i)=>{const v=pot(b);return`<tr><td data-l="Empresa"><b>${esc(b[0])}</b><small>${esc(b[1])}</small></td><td class="n" data-l="Passeio/dia"><input aria-label="Passeio por dia ${esc(b[0])}" data-b="${i}" data-f="2" type="number" step="100" value="${esc(b[2])}" placeholder="–"></td><td class="n" data-l="Carga/dia"><input aria-label="Carga por dia ${esc(b[0])}" data-b="${i}" data-f="3" type="number" step="100" value="${esc(b[3])}" placeholder="–"></td><td class="n" data-l="Potencial t/mês"><b>${v?Math.round(v).toLocaleString('pt-BR'):'–'}</b></td><td data-l="Participação"><div class="bar2"><i style="width:${v/mx*90}px"></i><span class="sm">${v?fmt(v/tot*100,0)+'%':''}</span></div></td><td data-l="Status"><select aria-label="Status ${esc(b[0])}" data-b="${i}" data-f="4">${ST.map(s=>`<option${s===b[4]?' selected':''}>${s}</option>`).join('')}</select></td></tr>`}).join('');
+ $('#buyers tfoot').innerHTML=`<tr><td>Total estimado das contas com dado</td><td></td><td></td><td class="n">${Math.round(tot).toLocaleString('pt-BR')}</td><td class="sm">${Math.round(tot*12/1000)} mil t/ano</td><td></td></tr>`;
+ $('#inTitle').textContent=`Fabricantes de pneus: as fábricas mapeadas consomem cerca de ${Math.round(tot*12/1000)} mil toneladas de borracha natural por ano`;store.set('buy2',BUY);store.set('g',G)};
+$('#buyers').addEventListener('change',e=>{const t=e.target;if(t.dataset.b){BUY[+t.dataset.b][+t.dataset.f]=t.value;renderBuy()}});
+document.querySelector('.glob').addEventListener('input',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value);if(!isNaN(v)){G[k]=v;renderBuy()}});
+
+/* ---------- Exportação ---------- */
+const CR=[['vol','Volume'],['cre','Crescimento'],['log','Logística'],['ras','Rastreabilidade'],['ade','Aderência GEB-10'],['ris','Risco (inverso)']];
+let W=Object.assign({vol:30,cre:15,log:15,ras:10,ade:20,ris:10},store.get('w',{}));
+const MK0=[['China',3110412,8.4,'ago/25–jul/26',0,4,3,7,5],['Japão',930729,37.0,'jul/25–jun/26',0,4,7,7,3],['Malásia',829561,-15.1,'jul/25–jun/26',0,3,3,4,4],['Estados Unidos',734724,-16.5,'ago/25–jul/26',0,7,6,8,5],['Índia',454989,-17.0,'jul/25–jun/26',0,4,3,7,5],['Coreia do Sul',286500,null,'2025',1,4,6,7,3],['Turquia',260500,null,'2025',1,5,6,7,5],['Vietnã',253905,120.6,'2025',0,3,3,5,5],['Alemanha',177355,null,'jul/25–jun/26',0,6,9,8,3],['Espanha',115433,-32.3,'jun/25–mai/26',0,6,9,8,3],['Polônia',113601,6.2,'jul/25–jun/26',0,5,9,8,3],['Paquistão',86501,null,'fev/25–jan/26',0,3,2,6,6],['México',131000,null,'2024',1,7,4,8,4],['Argentina',14788,-37.0,'abr/25–mar/26',0,9,4,8,6],['Chile',13765,-34.4,'ago/25–jul/26',0,8,4,7,3]];
+let MK=store.get('mk3',MK0);const BRD=['México','Estados Unidos','Argentina'];
+$('#wts').innerHTML=CR.map(c=>`<label class="wt" for="w-${c[0]}">${c[1]}<output id="o-${c[0]}">${W[c[0]]}</output><input type="range" id="w-${c[0]}" min="0" max="40" value="${W[c[0]]}"></label>`).join('');
+const vS=t=>Math.max(0,Math.min(10,10*Math.log10(t/10000)/Math.log10(3110412/10000))),gS=g=>g==null?5:Math.max(0,Math.min(10,(g+40)/8));
+const score=r=>{const ws=CR.reduce((a,c)=>a+W[c[0]],0)||1;return(W.vol*vS(r[1])+W.cre*gS(r[2])+W.log*r[5]+W.ras*r[6]+W.ade*r[7]+W.ris*(10-r[8]))/ws*10};
+const renderMk=()=>{const rows=MK.map((r,i)=>[r,i,score(r)]).sort((a,b)=>b[2]-a[2]);
+ $('#tbl tbody').innerHTML=rows.map(x=>{const r=x[0];return`<tr><td data-l="País"><b>${esc(r[0])}</b>${BRD.includes(r[0])?' <span class="est" style="color:var(--g)">já compra do Brasil</span>':''}<small>${esc(r[3])}</small></td><td class="n" data-l="Importação (t)">${Math.round(r[1]).toLocaleString('pt-BR')}${r[4]?' <span class="est">est.</span>':''}</td><td class="n" data-l="Var. anual">${r[2]==null?'–':(r[2]>0?'+':'')+fmt(r[2],1)+'%'}</td>${[5,6,7,8].map(j=>`<td class="n" data-l="${CR[j-3][1]}"><input aria-label="${CR[j-3][1]} ${esc(r[0])}" data-r="${x[1]}" data-c="${j}" type="number" min="0" max="10" step=".5" value="${r[j]}" style="width:3.8em"></td>`).join('')}<td data-l="Pontuação"><div class="bar2"><i style="width:${x[2]}px"></i><b class="num">${fmt(x[2],0)}</b></div></td></tr>`}).join('');
+ $('#exTitle').textContent=`Países importadores: ${rows[0][0][0]}, ${rows[1][0][0]} e ${rows[2][0][0]} lideram a pontuação de oportunidade`;store.set('w',W);store.set('mk3',MK)};
+$('#wts').addEventListener('input',e=>{const k=e.target.id.slice(2);W[k]=+e.target.value;$('#o-'+k).textContent=e.target.value;renderMk()});
+$('#tbl').addEventListener('change',e=>{const t=e.target;if(t.dataset.r){MK[+t.dataset.r][+t.dataset.c]=Math.max(0,Math.min(10,+t.value||0));renderMk()}});
+const CARDS=[['China','3,1 milhões t · maior comprador mundial',['ZC Rubber (Zhongce), maior fabricante chinês de pneus','Sailun, Linglong e Triangle','Sinochem International, maior trader de borracha natural']],['Japão','931 mil t · +37% em 12 meses',['Bridgestone','Sumitomo Rubber (Dunlop, Falken)','Yokohama Rubber e Toyo Tire']],['Estados Unidos','735 mil t · sem produção própria',['Goodyear','Michelin North America e Bridgestone Americas','Titan International (pneus agrícolas e OTR)']],['Índia','455 mil t · déficit de 522 mil t',['MRF e Apollo Tyres','CEAT e JK Tyre','Balkrishna (BKT), pneus agrícolas e OTR']],['União Europeia','Romênia: 2º destino do GEB-10 brasileiro em 2026 · Alemanha 177 mil t · Espanha 115 mil t · Polônia 114 mil t',['Romênia: Michelin (Zalău e Florești), Pirelli (Slatina), Continental (Timișoara)','Continental (Alemanha); Michelin (Espanha e Polônia)','Bridgestone (Espanha, Polônia) e Goodyear (Alemanha, Polônia)']],['Coreia do Sul e Turquia','volumes estimados pelo valor',['Hankook, Kumho e Nexen (Coreia)','Brisa/Bridgestone, Pirelli e Goodyear (Turquia)','Petlas (Turquia)']],['Mercosul e Chile','Argentina 15 mil t · Chile 14 mil t · Argentina é o 4º destino do Brasil em 2026',['Bridgestone e Pirelli (Argentina)','Fate (Argentina)','Frete curto e preferência tarifária regional']],['México','cerca de 131 mil t (est.) · 1º destino do GEB-10 brasileiro em 2026',['Bridgestone (Cuernavaca) e Continental (San Luis Potosí)','Michelin (León) e Goodyear (San Luis Potosí)','Pirelli (Silao)']],['Malásia e Vietnã','processadores e reexportadores',['Fábricas de luvas usam látex, não GEB-10','Processadores reexportam para China','Baixa aderência para granulado brasileiro']]];
+$('#cards').innerHTML=CARDS.map(c=>`<div class="card"><h4>${c[0]}</h4><div class="v">${c[1]}</div><ul>${c[2].map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
+
+/* ---------- Preço exportável ---------- */
+const DEST0=[['Argentina',12,3],['Chile',10,5],['México',9,8],['Estados Unidos',10,8],['União Europeia',9,7],['Turquia',8,9],['China',3,10],['Japão',4,11],['Índia',3,10]];
+let DEST=store.get('dest3',DEST0);let NB=Object.assign({dq:3,eu:0,dp:.30,fu:.25},store.get('nb',{}));
+['dq','eu','dp','fu'].forEach(k=>{$('#n-'+k).value=NB[k]});
+const nbCalc=d=>{const t=P.tsr,alt=t+d[1]/100,prem=d[0]==='União Europeia'?NB.eu/100:0,pr=alt*(1-NB.dq/100+prem),fob=pr-d[2]/100-pr*.003,usina=fob*P.fx-NB.dp-NB.fu;return{alt,fob,usina}};
+const renderNet=()=>{if(typeof DEST==='undefined')return;const dom=gebPrev(),last=DATA.geb.v,rows=DEST.map((d,i)=>[d,i,nbCalc(d)]).sort((a,b)=>b[2].usina-a[2].usina),mx=Math.max(dom,last,...rows.map(r=>r[2].usina))*1.05;
+ $('#nbBars').innerHTML=rows.map(r=>`<div class="nb"><span>${esc(r[0][0])}</span><div class="tr"><i class="${r[2].usina>=dom?'good':''}" style="width:${r[2].usina/mx*100}%"></i><b style="left:${dom/mx*100}%"></b><b style="left:${last/mx*100}%;background:var(--ink)"></b></div><span class="v">${R(r[2].usina)}</span></div>`).join('')+`<div class="nbleg"><i></i>GEB-10 estimado dez/26: ${R(dom)}/kg <i style="background:var(--ink)"></i>último GEB-10 publicado (${DATA.geb.per}): ${R(last)}/kg</div>`;
+ $('#nbTbl tbody').innerHTML=rows.map(r=>{const g=(r[2].usina/dom-1)*100;return`<tr><td data-l="Destino"><b>${esc(r[0][0])}</b></td><td class="n" data-l="Frete Ásia→destino"><input class="fr" aria-label="Frete Ásia para ${esc(r[0][0])}, centavos de dólar por kg" data-d="${r[1]}" data-f="1" type="number" step="1" value="${r[0][1]}"> ¢</td><td class="n" data-l="Frete Santos→destino"><input class="fr" aria-label="Frete Santos para ${esc(r[0][0])}, centavos de dólar por kg" data-d="${r[1]}" data-f="2" type="number" step="1" value="${r[0][2]}"> ¢</td><td class="n" data-l="FOB Santos">${fmt(r[2].fob*100,1)}¢</td><td class="n" data-l="Líquido na usina"><b>${R(r[2].usina)}</b></td><td class="n" data-l="x mercado interno" style="color:${g<0?'var(--acc)':'var(--g)'}">${g>=0?'+':'−'}${fmt(Math.abs(g),0)}%</td></tr>`}).join('');
+ const best=rows[0],gb=(best[2].usina/dom-1)*100;
+ 
+ store.set('dest3',DEST);store.set('nb',NB)};
+$('#nbGlob').addEventListener('input',e=>{const k=e.target.id.slice(2),v=parseFloat(e.target.value);if(!isNaN(v)){NB[k]=v;renderNet();renderComex()}});
+$('#nbTbl').addEventListener('change',e=>{const t=e.target;if(t.dataset.d){DEST[+t.dataset.d][+t.dataset.f]=+t.value||0;renderNet()}});
+
+/* ---------- Comex: borracha importada e exportada ---------- */
+const renderComex=()=>{const Y=lastY(),fx=P.fx,dom=gebPrev();
+ const bars=(k,el,unit)=>{const A=COMEX[k].anual,mx=Math.max(...A.map(a=>a[1]));$(el).innerHTML=A.map(a=>`<div class="nb"><span>${a[0]}${a[0]===Y?'*':''}</span><div class="tr"><i class="good" style="width:${a[1]/mx*100}%"></i></div><span class="v">${unit(a[1])}</span></div>`).join('')+`<p class="sm mut" style="margin:4px 0 0">* ${Y}: ${mesTxt()}</p>`};
+ bars('bn_imp','#biYears',v=>fmt(v/1000,1)+' mil');bars('bn_exp','#beYears',v=>Math.round(v).toLocaleString('pt-BR')+' t');
+ const ui=COMEX.bn_imp.paises[Y]||[];$('#biOrigT').textContent='Origens em '+Y+' ('+mesTxt()+')';
+ $('#biOrig tbody').innerHTML=ui.slice(0,8).map(o=>`<tr><td data-l="Origem"><b>${esc(o[0])}</b></td><td class="n" data-l="Toneladas">${Math.round(o[1]).toLocaleString('pt-BR')}</td><td class="n" data-l="CIF US$/kg">${o[2]!=null?fmt(o[2],2):'–'}</td><td class="n" data-l="Posto fábrica R$/kg">${o[2]!=null?R(o[2]*fx*(1+P.ii/100)+P.porto+P.fint):'–'}</td></tr>`).join('');
+ const iy=yt('bn_imp',Y),iy0=yt('bn_imp',Y-1),vi=(iy/iy0-1)*100;$('#biTitle').textContent=`Mercado interno: a importação de borracha técnica caiu ${fmt(Math.abs(vi),0)}% em ${Y} (${Math.round(iy/1000)} mil t em ${mesTxt()})`;
+ if(vi>=0)$('#biTitle').textContent=`Mercado interno: a importação de borracha técnica subiu ${fmt(vi,0)}% em ${Y} (${Math.round(iy/1000)} mil t em ${mesTxt()})`;
+ const ue=(COMEX.bn_exp.paises[Y]||[]).filter(o=>o[1]>=10);$('#beDestT').textContent='Destinos em '+Y+' ('+mesTxt()+')';
+ $('#beDest tbody').innerHTML=ue.map(o=>{const u=o[2]*fx-NB.dp-NB.fu,g=(u/dom-1)*100;return`<tr><td data-l="Destino"><b>${esc(o[0])}</b></td><td class="n" data-l="Toneladas">${Math.round(o[1]).toLocaleString('pt-BR')}</td><td class="n" data-l="FOB US$/kg">${fmt(o[2],2)}</td><td class="n" data-l="Na usina R$/kg"><b>${R(u)}</b></td><td class="n" data-l="x GEB-10 interno" style="color:${g<0?'var(--acc)':'var(--g)'}">${g>=0?'+':'−'}${fmt(Math.abs(g),0)}%</td></tr>`}).join('');
+ const ey=yt('bn_exp',Y),ey0=yt('bn_exp',Y-1),top=ue.slice(0,3).map(o=>o[0]);
+ $('#beTitle').textContent=`Exportação de GEB-10 ${ey>=ey0?'cresceu':'caiu'} ${fmt(Math.abs(ey/ey0*100-100),0)}% em ${Y}: ${Math.round(ey).toLocaleString('pt-BR')} t em ${mesTxt()}, com ${top.slice(0,-1).join(', ')} e ${top[top.length-1]} à frente`};
+
+/* ---------- Oportunidades ---------- */
+const OPP=[['Brasil, fábricas de pneus','Substituir borracha importada pelo GEB-10 nas contas de maior consumo (Goodyear, Michelin, Pirelli, Sumitomo)','Especificação técnica, regularidade de entrega e prazo de pagamento','Visitar compras técnicas das três maiores contas com amostra e ficha técnica'],
+['Brasil, artefatos e recapagem','Vender a indústrias de bandas de rodagem, correias e solados, menos expostas ao pneu importado','Volume mensal e exigência de lote homogêneo','Levantar o consumo da Vipal e das indústrias de artefatos'],
+['União Europeia (Romênia)','A Romênia já é o 2º destino do GEB-10 em 2026; a EUDR, a partir de 30/12/2026, favorece borracha com origem rastreada','Georreferenciamento dos seringais, documentação de devida diligência e prêmio efetivo pago','Identificar o importador romeno no Comex Stat/manifestos e montar dossiê de rastreabilidade'],
+['Argentina e Chile','Frete curto e preferência tarifária do Mercosul; a Argentina comprou 1,2 mil t em 2026','Volume pequeno e concorrência da borracha asiática','Contatar Bridgestone e Pirelli na Argentina e a Fate'],
+['México','Maior destino do GEB-10 em 2026 (4,5 mil t até novembro); fábricas de pneus que abastecem os EUA','Preço frente à borracha asiática pelo Pacífico e homologação técnica nas fábricas','Contatar compras de Bridgestone, Continental, Michelin e Pirelli no México'],
+['Estados Unidos','Terceiro destino em 2026 e o de maior preço médio FOB; maior importador sem produção própria','Tarifa americana vigente para o SH 4001.22 e homologação técnica','Confirmar a tarifa e sondar fabricantes de pneus agrícolas'],
+['China e Índia','Maiores volumes do mundo, déficit crescente na Índia','Preço: competem com borracha asiática a poucos dias de navio','Tratar só como saída de excedente; não priorizar']];
+const renderOpp=()=>{$('#opp tbody').innerHTML=OPP.map(o=>`<tr><td data-l="Destino"><b>${o[0]}</b></td><td data-l="Oportunidade">${o[1]}</td><td data-l="Validação">${o[2]}</td><td data-l="Próxima ação">${o[3]}</td></tr>`).join('')};
+
+/* ---------- Cenários ---------- */
+const DR=[['of','Oferta asiática','Restrição por El Niño e queda das exportações da Tailândia e Indonésia',1,6],['ch','Demanda da China','Fábricas chinesas de pneu comprando menos',-1,5],['pe','Petróleo','Petróleo caro encarece a sintética e favorece a natural',0,3],['fx','Câmbio','Real mais fraco eleva a paridade em reais',1,4],['pn','Pneu importado','Menos produção nacional reduz a procura por GEB-10',-2,2.5],['eu','Rastreabilidade','EUDR valoriza borracha com origem comprovada',1,1]];
+let D=Object.assign(Object.fromEntries(DR.map(d=>[d[0],d[3]])),store.get('dr',{}));
+const lbl=v=>['forte baixa','baixa','neutro','alta','forte alta'][v+2];
+$('#drv').innerHTML=DR.map(d=>`<label for="d-${d[0]}">${d[1]}<output id="od-${d[0]}">${lbl(D[d[0]])}</output><input type="range" id="d-${d[0]}" min="-2" max="2" step="1" value="${D[d[0]]}"><small>${d[2]}</small></label>`).join('');
+const VOL=.28,figFan=$('#figFan');let SC=null;
+const renderSc=()=>{if(typeof D==='undefined')return;const base=gebPrev(),drift=DR.reduce((a,d)=>a+D[d[0]]*d[4],0)/100;
+ SC=[0,3,6,12].map(h=>{const t=h/12,m=base*(1+drift*t),s=VOL*Math.sqrt(t);return{h,m,lo:m*(1-s),hi:m*(1+s)}});
+ $('#sct tbody').innerHTML=SC.slice(1).map(r=>`<tr><td>${r.h} meses</td><td class="n">${R(r.lo)}</td><td class="n"><b>${R(r.m)}</b></td><td class="n">${R(r.hi)}</td></tr>`).join('');
+ $('#scTitle').textContent=`Tendência central de ${drift>=0?'+':'−'}${fmt(Math.abs(drift*100),1)}% em 12 meses para o GEB-10 nacional`;
+ $('#scRead').textContent=`No cenário provável, o GEB-10 iria de ${R(base)} para ${R(SC[3].m)} por quilo em 12 meses. ${D.pn<=-1?'O pneu importado é o principal freio do lado brasileiro: mesmo com bolsa firme, a indústria nacional tende a comprar menos volume.':'Com o pneu importado neutralizado, a bolsa e o câmbio passam a dominar o preço interno.'}`;drawFan();store.set('dr',D)};
+const drawFan=()=>{const Wd=figFan.clientWidth,H=figFan.clientHeight;if(!Wd||!SC)return;const m={l:48,r:Wd<520?16:76,t:18,b:30},lo=Math.min(...SC.map(s=>s.lo))*.97,hi=Math.max(...SC.map(s=>s.hi))*1.02;
+ const x=h=>m.l+h/12*(Wd-m.l-m.r),y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b),st=Math.max(1,Math.round((hi-lo)/5));let g='';
+ for(let v=Math.ceil(lo);v<=hi;v+=st)g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ const band=SC.map(s=>`${x(s.h)},${y(s.hi)}`).join(' ')+' '+SC.slice().reverse().map(s=>`${x(s.h)},${y(s.lo)}`).join(' '),mid=SC.map((s,i)=>`${i?'L':'M'}${x(s.h)},${y(s.m)}`).join(''),e=SC[3];
+ const lab=Wd<520?'':`<text x="${x(12)+8}" y="${y(e.hi)+4}">otimista</text><text x="${x(12)+8}" y="${y(e.m)+4}" style="fill:var(--ink);font-weight:600">provável</text><text x="${x(12)+8}" y="${y(e.lo)+4}">pessimista</text>`;
+ figFan.innerHTML=`<svg>${g}<polygon points="${band}" fill="var(--g2)" opacity=".85"/><path d="${mid}" fill="none" stroke="var(--g)" stroke-width="3"/>${SC.map(s=>`<circle cx="${x(s.h)}" cy="${y(s.m)}" r="4" fill="var(--g)"/>`).join('')}${[0,3,6,12].map(h=>`<text x="${x(h)}" y="${H-8}" text-anchor="middle">${h?h+' m':'hoje'}</text>`).join('')}${lab}</svg>`};
+const roFan=new ResizeObserver(drawFan);roFan.observe(figFan);
+$('#drv').addEventListener('input',e=>{const k=e.target.id.slice(2);D[k]=+e.target.value;$('#od-'+k).textContent=lbl(D[k]);renderSc()});
+
+/* ---------- Atualização ---------- */
+const stamp=()=>{const d=new Date(DATA.atualizado_em);return isNaN(d)?esc(DATA.atualizado_em):d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const ok=v=>v&&typeof v==='object';
+const apply=doc=>{const n=Object.assign({},DATA);['tsr20','rss3','smr20','usdbrl','cna','coagulo','geb'].forEach(k=>{if(ok(doc[k])&&isFinite(+doc[k].v))n[k]=Object.assign({},DATA[k],doc[k],{v:+doc[k].v})});
+ if(Array.isArray(doc.noticias)&&doc.noticias.length)n.noticias=doc.noticias.filter(ok);if(Array.isArray(doc.cna_serie)&&doc.cna_serie.length>3)n.cna_serie=doc.cna_serie.filter(s=>Array.isArray(s)&&isFinite(+s[1])).map(s=>[String(s[0]),+s[1]]);
+ if(Array.isArray(doc.geb_serie)&&doc.geb_serie.length)n.geb_serie=doc.geb_serie.filter(s=>Array.isArray(s)&&isFinite(+s[1])).map(s=>[String(s[0]),+s[1],String(s[2]||s[0])]);
+ if(doc.atualizado_em)n.atualizado_em=String(doc.atualizado_em);DATA=n;Object.assign(P,dayVals());syncInputs();renderPar()};
+const btn=$('#btnUpd'),msg=$('#updMsg');let dbc=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const getDb=async()=>{if(dbc)return dbc;for(let i=0;i<40&&!(window.claude&&window.claude.use);i++)await wait(250);if(!(window.claude&&window.claude.use))return null;
+ try{const db=await Promise.race([window.claude.use('db'),wait(20000).then(()=>null)]);if(db)dbc=db;return db}catch(e){return null}};
+const applyComex=d=>{if(d&&d.bn_exp&&d.bn_imp&&d.pn_pas&&d.pn_car){COMEX=d;renderPn();renderComex();renderPan()}};
+const LOCAL=location.protocol==='file:';
+const loadLocal=()=>new Promise(res=>{const old=document.getElementById('radarDados');if(old)old.remove();delete window.RADAR_DADOS;
+ const sc=document.createElement('script');sc.id='radarDados';sc.src='radar_dados.js?t='+Date.now();
+ sc.onload=()=>res(window.RADAR_DADOS||null);sc.onerror=()=>res(null);document.head.appendChild(sc);setTimeout(()=>res(window.RADAR_DADOS||null),8000)});
+const liveFx=async()=>{try{const c=new AbortController();setTimeout(()=>c.abort(),8000);
+ const r=await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL',{signal:c.signal,cache:'no-store'});const j=await r.json();const q=j&&j.USDBRL;
+ if(q&&isFinite(+q.bid)){const d=new Date(+q.timestamp*1000);return{v:+(+q.bid).toFixed(2),data:d.toLocaleDateString('pt-BR'),fonte:'Dólar comercial, AwesomeAPI (ao vivo)'}}}catch(e){}return null};
+const refreshLocal=async manual=>{const before=DATA.atualizado_em;const d=await loadLocal();let txt='';
+ if(d&&ok(d.atual)){apply(d.atual);if(ok(d.comex))applyComex(d.comex);
+  txt=DATA.atualizado_em===before&&manual?`Arquivo de dados da pasta já carregado (base de ${stamp()}).`:`Dados carregados do arquivo radar_dados.js da pasta (base de ${stamp()}).`}
+ else txt=`Arquivo radar_dados.js não encontrado ao lado deste HTML. Exibindo dados de ${stamp()}.`;
+ const fx=await liveFx();if(fx){const k=Object.assign({},DATA.usdbrl,fx);DATA=Object.assign({},DATA,{usdbrl:k});Object.assign(P,dayVals());syncInputs();renderPar();txt+=` Dólar ao vivo: R$ ${fmt(fx.v)}.`}
+ msg.textContent=txt};
+const refresh=async manual=>{btn.disabled=true;msg.textContent='Buscando a base de cotações…';
+ try{if(LOCAL){await refreshLocal(manual);return}
+  const before=DATA.atualizado_em;const db=await getDb();
+  if(!db){await refreshLocal(manual);return}
+  const snap=await Promise.race([db.doc('radar/atual').get(),wait(15000).then(()=>{throw new Error('tempo')})]);
+  try{const cs=await db.doc('radar/comex').get();if(cs&&cs.exists)applyComex(cs.data())}catch(e){}
+  if(snap&&snap.exists){apply(snap.data());msg.textContent=DATA.atualizado_em===before&&manual?`Você já está com os dados mais recentes da base (${stamp()}).`:`Cotações e notícias atualizadas: base de ${stamp()}.`}
+  else msg.textContent=`Base ainda vazia. Exibindo dados de ${stamp()}.`}
+ catch(e){msg.textContent=`A base demorou a responder. Exibindo dados de ${stamp()}; tente de novo.`}finally{btn.disabled=false}};
+btn.addEventListener('click',()=>refresh(true));
+
+/* ---------- Cliente ---------- */
+const cliIn=$('#cliName');cliIn.value=store.get('cli','');const showCli=()=>{$('#cliLine').textContent=cliIn.value.trim()||'Edição demonstração'};showCli();
+cliIn.addEventListener('input',()=>{store.set('cli',cliIn.value);showCli()});
+
+/* ---------- Navegação ---------- */
+const V=['panorama','paridade','pneus','interno','exportacao','cenarios','metodo'];
+const route=()=>{const h=location.hash.slice(1),v=V.includes(h)?h:'panorama';V.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));document.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.toggleAttribute('aria-current',on);if(on)$('#vt').textContent=a.textContent.trim()});window.scrollTo(0,0);drawCna();drawFan()};
+window.addEventListener('hashchange',route);
+renderPn();renderPar();renderBuy();renderMk();renderNet();renderComex();renderOpp();route();msg.textContent=`Dados de ${stamp()}.`;refresh(false);
+}
+</script>
+</body>
+</html>
